@@ -52,7 +52,8 @@ function AuthenticatedLayout() {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  const roleName = user?.roles?.[0]?.name || 'Administrateur';
+  const roleName = user?.roles?.[0]?.name || 'owner';
+  const isSystemAdmin = roleName === 'owner' || roleName === 'admin';
 
   const changeLanguage = (lng: string) => {
     i18n.changeLanguage(lng);
@@ -132,6 +133,18 @@ function AuthenticatedLayout() {
                 Journal
               </Link>
             </div>
+            {/* Super Admin / Tech Admin Section */}
+            {isSystemAdmin && (
+              <div className="space-y-1 mt-6">
+                <h3 className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                  Système
+                </h3>
+                <a href="http://localhost:8000/pulse" target="_blank" rel="noopener noreferrer" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors hover:bg-muted">
+                  <Sparkles className="w-[18px] h-[18px] mr-3" />
+                  Observabilité (Pulse)
+                </a>
+              </div>
+            )}
           </nav>
         </aside>
 
