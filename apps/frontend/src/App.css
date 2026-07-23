@@ -1,0 +1,41 @@
+@import '@fontsource/dm-sans/400.css';
+@import '@fontsource/dm-sans/500.css';
+@import '@fontsource/playfair-display/400.css';
+@import '@fontsource/playfair-display/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        color: #1c1917;
+        background: #f7f5ef;
+        font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    body {
+        min-width: 320px;
+        background: #f7f5ef;
+    }
+
+    ::selection {
+        color: #ffffff;
+        background: #b5502f;
+    }
+}
+
+@layer components {
+    .surface-card {
+        @apply rounded-lg border border-paper-200 bg-paper-0 shadow-card;
+    }
+
+    .button-primary {
+        @apply inline-flex items-center justify-center rounded-lg bg-ink-700 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-ink-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink-500 focus-visible:ring-offset-2;
+    }
+
+    .button-secondary {
+        @apply inline-flex items-center justify-center rounded-lg border border-ink-300 bg-paper-0 px-4 py-2.5 text-sm font-medium text-ink-800 transition hover:border-ink-500 hover:bg-ink-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink-500 focus-visible:ring-offset-2;
+    }
+}

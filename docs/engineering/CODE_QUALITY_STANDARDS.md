@@ -29,10 +29,10 @@ Cette stack est le choix par dÃƒÆ’Ã‚Â©faut. Toute dÃƒÆ’Ã‚Â©r
 | Besoin | Technologie retenue | RÃƒÆ’Ã‚Â¨gle d'usage |
 |---|---|---|
 | Gestionnaires de paquets | Composer + `pnpm` | Composer gÃ¨re PHP ; `pnpm` gÃ¨re les dÃ©pendances frontend. |
-| Application web | Laravel React Starter Kit, Inertia, React, TypeScript et Vite | Application mobile-first dans `resources/js`, rendue par Laravel. |
+| Application web | React (Vite SPA), TypeScript, TanStack Router/Query | Application mobile-first séparée dans apps/frontend. |
 | Design system | Tailwind CSS + composants accessibles dÃƒÆ’Ã‚Â©rivÃƒÆ’Ã‚Â©s de shadcn/ui | Les composants mÃƒÆ’Ã‚Â©tier composent le design system ; ils ne le dupliquent pas. |
 | Formulaires et validation client | React Hook Form + Zod | La validation UX ne remplace jamais la validation serveur. |
-| Backend et API | Laravel, PHP, API Resources, REST + OpenAPI | RÃ¨gles mÃ©tier, API versionnÃ©e et rendu Inertia dans une seule application. |
+| Backend et API | Laravel, PHP, API Resources, REST + OpenAPI | Règles métier et API versionnée servant la SPA. |
 | Validation | Laravel Form Requests cÃ´tÃ© serveur ; Zod cÃ´tÃ© React | Toute donnÃ©e externe est validÃ©e avant d'entrer dans le domaine. |
 | Base de donnÃƒÆ’Ã‚Â©es | PostgreSQL | Base relationnelle de rÃƒÆ’Ã‚Â©fÃƒÆ’Ã‚Â©rence ; `JSONB` est rÃƒÆ’Ã‚Â©servÃƒÆ’Ã‚Â© aux attributs rÃƒÆ’Ã‚Â©ellement variables. |
 | AccÃ¨s aux donnÃ©es | Eloquent ORM + migrations Laravel versionnÃ©es | RequÃªtes encapsulÃ©es dans les modules ; SQL DDL exceptionnel uniquement en migration. |
@@ -47,7 +47,7 @@ Cette stack est le choix par dÃƒÆ’Ã‚Â©faut. Toute dÃƒÆ’Ã‚Â©r
 ### 2.1 DÃƒÆ’Ã‚Â©cisions structurantes
 
 - **PostgreSQL plutÃƒÆ’Ã‚Â´t que MongoDB :** fournisseurs, produits, prix, clients et commandes sont relationnels, transactionnels et nÃƒÆ’Ã‚Â©cessitent des contraintes fortes. Les attributs de produit variables utilisent `JSONB` avec un schÃƒÆ’Ã‚Â©ma de catÃƒÆ’Ã‚Â©gorie validÃƒÆ’Ã‚Â© ; les attributs frÃƒÆ’Ã‚Â©quemment filtrÃƒÆ’Ã‚Â©s reÃƒÆ’Ã‚Â§oivent un index adaptÃƒÆ’Ã‚Â©.
-- **Laravel + Inertia plutÃ´t qu'une SPA React isolÃ©e :** les routes, l'authentification, les donnÃ©es et le rendu serveur restent cohÃ©rents ; l'API REST demeure disponible pour le mobile et les intÃ©grations.
+- **Architecture Séparée (API + SPA) :** Le backend (apps/backend) est une API stricte Laravel Sanctum, et le frontend (apps/frontend) est une SPA React (Vite). L'API REST demeure disponible pour le mobile et autres intégrations. Le SEO n'étant pas une priorité pour cette interface interne, le rendu serveur (SSR) n'est pas utilisé pour le moment.
 - **Jobs plutÃƒÆ’Ã‚Â´t que traitements dans une requÃƒÆ’Ã‚Âªte :** aucun import, appel IA, export PDF ou publication sociale ne bloque une rÃƒÆ’Ã‚Â©ponse HTTP.
 - **IA derriÃƒÆ’Ã‚Â¨re un adaptateur :** prompts versionnÃƒÆ’Ã‚Â©s, entrÃƒÆ’Ã‚Â©es minimisÃƒÆ’Ã‚Â©es, sortie validÃƒÆ’Ã‚Â©e et approbation humaine avant toute action externe. L'IA est introduite ÃƒÆ’Ã‚Â  la phase 2, pas avant.
 - **Multi-entreprise prÃƒÆ’Ã‚Â©parÃƒÆ’Ã‚Â© dÃƒÆ’Ã‚Â¨s le dÃƒÆ’Ã‚Â©part :** crÃƒÆ’Ã‚Â©er une `organization` dÃƒÆ’Ã‚Â¨s la phase 0 et associer les donnÃƒÆ’Ã‚Â©es mÃƒÆ’Ã‚Â©tier ÃƒÆ’Ã‚Â  son contexte. Ne pas exposer les fonctions SaaS (facturation, marketplace) avant la phase 5.
@@ -58,8 +58,8 @@ Cette stack est le choix par dÃƒÆ’Ã‚Â©faut. Toute dÃƒÆ’Ã‚Â©r
 
 | Besoin | Package ou mÃ©canisme | RÃ¨gle |
 |---|---|---|
-| IntÃ©gration React | `laravel-vite-plugin`, `@vitejs/plugin-react`, `@inertiajs/react` | Utiliser la configuration du starter kit Laravel ; ne pas crÃ©er une SPA sÃ©parÃ©e. |
-| SEO rendu serveur | Inertia SSR | Obligatoire pour les pages publiques : boutique, catÃ©gories et fiches produits. |
+| IntÃ©gration React | `@vitejs/plugin-react` | Utiliser une SPA sÃ©parÃ©e dans `apps/frontend`. |
+| SEO rendu serveur | N/A | Le SEO n'est pas une priorité pour le moment. L'application est une SPA classique sans SSR. |
 | MÃ©tadonnÃ©es | `react-helmet-async` avec SSR | Chaque page publique dÃ©finit titre, description, canonical, Open Graph et Twitter Card. |
 | Sitemap | `spatie/laravel-sitemap` | GÃ©nÃ©rer `sitemap.xml` depuis les produits et catÃ©gories publiÃ©s ; exclure les donnÃ©es privÃ©es. |
 | URL SEO | `spatie/laravel-sluggable` | Slugs uniques, stables, lisibles et redirigÃ©s en 301 lorsqu'ils changent. |
@@ -104,8 +104,8 @@ Les modules initiaux sont : identitÃƒÆ’Ã‚Â© et accÃƒÆ’Ã‚Â¨s,
 
 ```text
 apps/
-  api/src/modules/<module>/{domain,application,infrastructure,presentation}/
-  web/src/{app,features,components}/
+  backend/   (API Laravel)
+  frontend/src/{features,components,lib,routes}/
 packages/
   api-client/  config/  ui/  types/
 ```
