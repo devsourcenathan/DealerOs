@@ -11,7 +11,7 @@ function ActivityPage() {
   const { data, isLoading } = useQuery({
     queryKey: ['organization', 'activity-logs'],
     queryFn: async () => {
-      const res = await api.get('/organization/activity-logs');
+      const res = await api.get('/api/organization/activity-logs');
       return res.data;
     },
   });

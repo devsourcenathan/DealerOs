@@ -11,7 +11,7 @@ function SettingsPage() {
   const { data: organization, isLoading } = useQuery({
     queryKey: ['organization', 'settings'],
     queryFn: async () => {
-      const res = await api.get('/organization/settings');
+      const res = await api.get('/api/organization/settings');
       return res.data;
     },
   });
