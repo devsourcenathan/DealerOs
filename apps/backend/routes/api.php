@@ -20,6 +20,15 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('confirm', [\App\Http\Controllers\Api\V1\MediaController::class, 'confirm']);
     });
 
+    // Notifications Routes (Jalon 2.5)
+    Route::prefix('organization/notifications')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Api\V1\NotificationController::class, 'index']);
+        Route::patch('read-all', [\App\Http\Controllers\Api\V1\NotificationController::class, 'markAllAsRead']);
+        Route::patch('{id}/read', [\App\Http\Controllers\Api\V1\NotificationController::class, 'markAsRead']);
+    });
+
+    // Activity Log Routes (Jalon 2.5)
+
     Route::prefix('organization')->group(function () {
         Route::get('settings', [SettingsController::class, 'show']);
         Route::put('settings', [SettingsController::class, 'update']);

@@ -28,7 +28,10 @@ import {
   Bell,
   Search,
   User,
-  Globe
+  Globe,
+  Menu,
+  X,
+  Languages
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,11 +43,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
+import { useState } from 'react';
 
 function AuthenticatedLayout() {
   const { logout, user } = Route.useRouteContext().auth;
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const location = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   const roleName = user?.roles?.[0]?.name || 'Administrateur';
 
@@ -171,9 +177,17 @@ function AuthenticatedLayout() {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground">
-                <Bell className="h-[18px] w-[18px]" />
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground relative">
+                    <Bell className="h-[18px] w-[18px]" />
+                    <NotificationBadge />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-80">
+                  <NotificationList />
+                </DropdownMenuContent>
+              </DropdownMenu>
               <div className="h-6 w-px bg-border mx-1"></div>
               
               {/* User Profile Menu */}
@@ -212,5 +226,65 @@ function AuthenticatedLayout() {
           </div>
         </main>
       </div>
+  );
+}
+
+// -- Components for Notifications --
+import { useNotifications } from '@/hooks/useNotifications';
+
+function NotificationBadge() {
+  const { unreadCount } = useNotifications();
+  if (unreadCount === 0) return null;
+  return (
+    <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-destructive" />
+  );
+}
+
+function NotificationList() {
+  const { data, isLoading, markAllAsRead, markAsRead } = useNotifications();
+
+  if (isLoading) {
+    return <div className="p-4 text-center text-sm text-muted-foreground">Chargement...</div>;
+  }
+
+  const notifications = data?.data || [];
+
+  return (
+    <>
+      <div className="flex items-center justify-between px-4 py-2 border-b">
+        <span className="font-semibold text-sm">Notifications</span>
+        {notifications.some(n => !n.read_at) && (
+          <Button variant="link" className="text-[11px] h-auto p-0" onClick={() => markAllAsRead.mutate()}>
+            Tout marquer comme lu
+          </Button>
+        )}
+      </div>
+      <div className="max-h-64 overflow-y-auto">
+        {notifications.length === 0 ? (
+          <div className="p-4 text-center text-sm text-muted-foreground">
+            Aucune notification
+          </div>
+        ) : (
+          notifications.map((n) => (
+            <div 
+              key={n.id} 
+              className={cn(
+                "px-4 py-3 border-b hover:bg-muted/50 cursor-pointer",
+                !n.read_at && "bg-muted/20"
+              )}
+              onClick={() => {
+                if (!n.read_at) markAsRead.mutate(n.id);
+              }}
+            >
+              <p className="text-[13px] font-medium leading-tight">{n.data?.message || 'Nouvelle notification'}</p>
+              <p className="text-[11px] text-muted-foreground mt-1">{new Date(n.created_at).toLocaleString()}</p>
+            </div>
+          ))
+        )}
+      </div>
+      <div className="p-2 border-t text-center">
+        <Button variant="ghost" className="w-full text-[12px] h-8">Voir toutes les notifications</Button>
+      </div>
+    </>
   );
 }
