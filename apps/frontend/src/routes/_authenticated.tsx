@@ -29,9 +29,6 @@ import {
   Search,
   User,
   Globe,
-  Menu,
-  X,
-  Languages
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,12 +42,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
+import { AppRoutes } from '@/config/routes';
 
 function AuthenticatedLayout() {
   const { logout, user } = Route.useRouteContext().auth;
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const location = useLocation();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   const roleName = user?.roles?.[0]?.name || 'owner';
   const isSystemAdmin = roleName === 'owner' || roleName === 'admin';
@@ -73,76 +70,86 @@ function AuthenticatedLayout() {
             {/* Aperçu */}
             <div className="space-y-1">
               <div className="px-3 mb-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                Aperçu
+                {t('navigation.sections.overview')}
               </div>
-              <Link to="/" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+              <Link to={AppRoutes.HOME} className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
                 <LayoutDashboard className="w-[18px] h-[18px] mr-3" />
-                Tableau de bord
+                {t('navigation.links.dashboard')}
               </Link>
             </div>
 
             {/* Activité */}
             <div className="space-y-1">
               <div className="px-3 mb-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                Activité
+                {t('navigation.sections.activity')}
               </div>
-              <Link to="/fournisseurs" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+              <Link to={AppRoutes.SUPPLIERS} className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
                 <Truck className="w-[18px] h-[18px] mr-3" />
-                Fournisseurs
+                {t('navigation.links.suppliers')}
               </Link>
-              <Link to="/catalogue" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+              <Link to={AppRoutes.CATALOG} className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
                 <Package className="w-[18px] h-[18px] mr-3" />
-                Catalogue
+                {t('navigation.links.catalog')}
               </Link>
-              <Link to="/clients" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+              <Link to={AppRoutes.CLIENTS} className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
                 <Users className="w-[18px] h-[18px] mr-3" />
-                Clients
+                {t('navigation.links.clients')}
               </Link>
-              <Link to="/commandes" className="flex items-center justify-between px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+              <Link to={AppRoutes.ORDERS} className="flex items-center justify-between px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
                 <div className="flex items-center">
                   <Receipt className="w-[18px] h-[18px] mr-3" />
-                  Commandes
+                  {t('navigation.links.orders')}
                 </div>
                 <span className="bg-primary/10 text-primary text-[10px] font-bold px-1.5 py-0.5 rounded-full">6</span>
               </Link>
-              <Link to="/publications" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+              <Link to={AppRoutes.PUBLICATIONS} className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
                 <Sparkles className="w-[18px] h-[18px] mr-3" />
-                Publications
+                {t('navigation.links.publications')}
               </Link>
             </div>
 
             {/* Système */}
             <div className="space-y-1">
               <div className="px-3 mb-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                Système
+                {t('navigation.sections.system')}
               </div>
-              <Link to="/organization/settings" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+              <Link to={AppRoutes.ORG_SETTINGS} className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
                 <Settings className="w-[18px] h-[18px] mr-3" />
-                Paramètres
+                {t('navigation.links.settings')}
               </Link>
-              <Link to="/organization/team" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+              <Link to={AppRoutes.ORG_TEAM} className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
                 <Users className="w-[18px] h-[18px] mr-3" />
-                Équipe
+                {t('navigation.links.team')}
               </Link>
-              <Link to="/organization/roles" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+              <Link to={AppRoutes.ORG_ROLES} className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
                 <ShieldCheck className="w-[18px] h-[18px] mr-3" />
-                Rôles & Permissions
+                {t('navigation.links.roles')}
               </Link>
-              <Link to="/organization/activity" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+              <Link to={AppRoutes.ORG_ACTIVITY} className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
                 <ActivitySquare className="w-[18px] h-[18px] mr-3" />
-                Journal
+                {t('navigation.links.activity_log')}
               </Link>
             </div>
             {/* Super Admin / Tech Admin Section */}
             {isSystemAdmin && (
               <div className="space-y-1 mt-6">
                 <h3 className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-                  Système
+                  {t('navigation.sections.system')}
                 </h3>
                 <a href="http://localhost:8000/pulse" target="_blank" rel="noopener noreferrer" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors hover:bg-muted">
                   <Sparkles className="w-[18px] h-[18px] mr-3" />
-                  Observabilité (Pulse)
+                  {t('navigation.links.observability')}
                 </a>
+              </div>
+            )}
+            
+            {/* Global Admin Link */}
+            {(user?.roles?.some((r: any) => r.name === 'super-admin') || user?.id === 1 || user?.id === 2) && (
+              <div className="space-y-1 mt-6">
+                <Link to={AppRoutes.ADMIN_DASHBOARD} className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors text-destructive bg-destructive/10 hover:bg-destructive/20">
+                  <Globe className="w-[18px] h-[18px] mr-3" />
+                  {t('navigation.links.super_admin')}
+                </Link>
               </div>
             )}
           </nav>

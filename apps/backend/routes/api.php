@@ -38,4 +38,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
         
         Route::get('activity-logs', [ActivityLogController::class, 'index']);
     });
+
+    // Global Admin Routes
+    Route::prefix('admin')->group(function () {
+        Route::apiResource('storage-providers', \App\Http\Controllers\Api\Admin\StorageProviderController::class)->except(['show']);
+    });
 });
