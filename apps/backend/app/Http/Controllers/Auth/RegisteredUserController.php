@@ -27,11 +27,18 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        $organization = \App\Models\Organization::create([
+            'name' => 'Entreprise de ' . $request->name,
+        ]);
+
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->string('password')),
+            'organization_id' => $organization->id,
         ]);
+
+        $user->assignRole('owner');
 
         event(new Registered($user));
 

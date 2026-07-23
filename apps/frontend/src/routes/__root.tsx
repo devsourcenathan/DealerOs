@@ -1,8 +1,12 @@
-import { createRootRoute, Outlet } from '@tanstack/react-router';
+import { Outlet, createRootRouteWithContext } from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/router-devtools';
 import { Suspense } from 'react';
 
-export const Route = createRootRoute({
+interface MyRouterContext {
+  auth: any; // We'll type this properly later or just use any for now
+}
+
+export const Route = createRootRouteWithContext<MyRouterContext>()({
   component: () => (
     <>
       <Outlet />

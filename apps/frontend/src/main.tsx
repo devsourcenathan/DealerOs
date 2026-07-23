@@ -5,6 +5,7 @@ import { RouterProvider, createRouter } from '@tanstack/react-router';
 import { routeTree } from './routeTree.gen';
 import './lib/i18n';
 import './index.css';
+import { useTranslation } from 'react-i18next';
 
 // Create a QueryClient instance
 const queryClient = new QueryClient({
@@ -16,15 +17,16 @@ const queryClient = new QueryClient({
   },
 });
 
+import { useAuth } from './features/auth/api/useAuth';
+
 // Create a new router instance
 const router = createRouter({
   routeTree,
   context: {
     queryClient,
+    auth: undefined!, // This will be provided by the RouterProvider
   },
   defaultPreload: 'intent',
-  // Since we're using React Query, we don't want loader calls to ever be stale
-  // This will ensure that the loader is always called when the route is preloaded or visited
   defaultPreloadStaleTime: 0,
 });
 
@@ -35,10 +37,25 @@ declare module '@tanstack/react-router' {
   }
 }
 
+function InnerApp() {
+  const auth = useAuth();
+  const { t } = useTranslation();
+
+  if (auth.isLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        {t('app.loading', 'Chargement...')}
+      </div>
+    );
+  }
+
+  return <RouterProvider router={router} context={{ auth }} />;
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <InnerApp />
     </QueryClientProvider>
   </StrictMode>,
 );
