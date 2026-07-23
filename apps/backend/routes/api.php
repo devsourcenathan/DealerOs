@@ -14,6 +14,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
         return new UserResource($request->user());
     });
 
+    // Media Routes for Jalon 2.4
+    Route::prefix('organization/media')->group(function () {
+        Route::post('presign', [\App\Http\Controllers\Api\V1\MediaController::class, 'presign']);
+        Route::post('confirm', [\App\Http\Controllers\Api\V1\MediaController::class, 'confirm']);
+    });
+
     Route::prefix('organization')->group(function () {
         Route::get('settings', [SettingsController::class, 'show']);
         Route::put('settings', [SettingsController::class, 'update']);
