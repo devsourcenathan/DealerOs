@@ -13,104 +13,204 @@ export const Route = createFileRoute('/_authenticated')({
   component: AuthenticatedLayout,
 });
 
-import { Link } from '@tanstack/react-router';
+import { Link, useLocation } from '@tanstack/react-router';
 import { 
   LayoutDashboard, 
-  Settings, 
+  Truck, 
+  Package, 
   Users, 
-  ShieldCheck, 
+  Receipt, 
+  Sparkles,
+  Settings,
+  ShieldCheck,
   ActivitySquare,
   LogOut,
-  Building
+  Bell,
+  Search,
+  User,
+  Globe
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 function AuthenticatedLayout() {
   const { logout, user } = Route.useRouteContext().auth;
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const location = useLocation();
+
+  const roleName = user?.roles?.[0]?.name || 'Administrateur';
+
+  const changeLanguage = (lng: string) => {
+    i18n.changeLanguage(lng);
+  };
 
   return (
-    <div className="flex min-h-screen bg-muted/20">
+    <div className="flex h-screen w-full bg-background font-sans overflow-hidden">
       {/* Sidebar */}
-      <aside className="w-64 bg-background border-r flex flex-col hidden md:flex">
-        <div className="h-16 flex items-center px-6 border-b">
-          <Building className="w-6 h-6 mr-2 text-primary" />
-          <h1 className="text-xl font-bold tracking-tight">DealerOS</h1>
+      <aside className="w-[220px] bg-card border-r flex flex-col hidden md:flex shrink-0">
+        {/* Brand */}
+        <div className="h-[64px] flex flex-col justify-center px-5 border-b shrink-0">
+          <h1 className="text-lg font-bold tracking-tight leading-tight">DealerOS</h1>
+          <p className="text-[11px] text-muted-foreground">Revendeur multi-secteurs</p>
         </div>
         
-        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
-          <Link 
-            to="/" 
-            className="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted"
-          >
-            <LayoutDashboard className="w-5 h-5 mr-3" />
-            {t('dashboard.title', 'Tableau de bord')}
-          </Link>
-          
-          <div className="pt-6 pb-2 px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            Organisation
-          </div>
-          
-          <Link 
-            to="/organization/settings" 
-            className="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted"
-          >
-            <Settings className="w-5 h-5 mr-3" />
-            Paramètres
-          </Link>
-          
-          <Link 
-            to="/organization/team" 
-            className="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted"
-          >
-            <Users className="w-5 h-5 mr-3" />
-            Équipe
-          </Link>
-
-          <Link 
-            to="/organization/roles" 
-            className="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted"
-          >
-            <ShieldCheck className="w-5 h-5 mr-3" />
-            Rôles & Permissions
-          </Link>
-
-          <Link 
-            to="/organization/activity" 
-            className="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted"
-          >
-            <ActivitySquare className="w-5 h-5 mr-3" />
-            Journal d'activités
-          </Link>
-        </nav>
-
-        <div className="p-4 border-t">
-          <div className="flex items-center px-3 py-2 mb-2">
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{user?.name}</p>
-              <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+        <nav className="flex-1 overflow-y-auto py-5 px-3 space-y-6">
+            {/* Aperçu */}
+            <div className="space-y-1">
+              <div className="px-3 mb-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                Aperçu
+              </div>
+              <Link to="/" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+                <LayoutDashboard className="w-[18px] h-[18px] mr-3" />
+                Tableau de bord
+              </Link>
             </div>
-          </div>
-          <button
-            onClick={() => logout.mutate()}
-            className="flex items-center w-full px-3 py-2 text-sm font-medium text-destructive rounded-md hover:bg-destructive/10 transition-colors"
-          >
-            <LogOut className="w-5 h-5 mr-3" />
-            {t('auth.layout.logout')}
-          </button>
-        </div>
-      </aside>
 
-      {/* Main content */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Mobile header (optional, keeping it simple for now) */}
-        <header className="h-16 md:hidden flex items-center px-4 border-b bg-background">
-          <h1 className="text-xl font-bold tracking-tight">DealerOS</h1>
-        </header>
-        
-        <div className="flex-1 overflow-y-auto p-6 lg:p-8">
-          <Outlet />
-        </div>
-      </main>
-    </div>
+            {/* Activité */}
+            <div className="space-y-1">
+              <div className="px-3 mb-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                Activité
+              </div>
+              <Link to="/fournisseurs" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+                <Truck className="w-[18px] h-[18px] mr-3" />
+                Fournisseurs
+              </Link>
+              <Link to="/catalogue" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+                <Package className="w-[18px] h-[18px] mr-3" />
+                Catalogue
+              </Link>
+              <Link to="/clients" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+                <Users className="w-[18px] h-[18px] mr-3" />
+                Clients
+              </Link>
+              <Link to="/commandes" className="flex items-center justify-between px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+                <div className="flex items-center">
+                  <Receipt className="w-[18px] h-[18px] mr-3" />
+                  Commandes
+                </div>
+                <span className="bg-primary/10 text-primary text-[10px] font-bold px-1.5 py-0.5 rounded-full">6</span>
+              </Link>
+              <Link to="/publications" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+                <Sparkles className="w-[18px] h-[18px] mr-3" />
+                Publications
+              </Link>
+            </div>
+
+            {/* Système */}
+            <div className="space-y-1">
+              <div className="px-3 mb-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                Système
+              </div>
+              <Link to="/organization/settings" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+                <Settings className="w-[18px] h-[18px] mr-3" />
+                Paramètres
+              </Link>
+              <Link to="/organization/team" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+                <Users className="w-[18px] h-[18px] mr-3" />
+                Équipe
+              </Link>
+              <Link to="/organization/roles" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+                <ShieldCheck className="w-[18px] h-[18px] mr-3" />
+                Rôles & Permissions
+              </Link>
+              <Link to="/organization/activity" className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+                <ActivitySquare className="w-[18px] h-[18px] mr-3" />
+                Journal
+              </Link>
+            </div>
+          </nav>
+        </aside>
+
+        {/* Main content */}
+        <main className="flex-1 flex flex-col min-w-0">
+          {/* Topbar */}
+          <header className="h-[64px] border-b flex items-center justify-between px-6 bg-card shrink-0">
+            {/* Left Topbar */}
+            <div className="flex items-center gap-4 flex-1">
+              <h2 className="text-[15px] font-bold text-foreground">
+                {location.pathname === '/' ? 'Tableau de bord' 
+                  : location.pathname.includes('/team') ? 'Équipe'
+                  : location.pathname.includes('/roles') ? 'Rôles'
+                  : 'Dashboard'}
+              </h2>
+            </div>
+            
+            {/* Right Topbar */}
+            <div className="flex items-center gap-4">
+              <div className="relative hidden md:block w-64">
+                <Search className="absolute left-2.5 top-2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  type="search"
+                  placeholder="Rechercher..."
+                  className="w-full bg-muted/50 pl-8 h-9 text-[13px] rounded-md border-transparent focus-visible:border-primary focus-visible:bg-background"
+                />
+              </div>
+
+              {/* Language Selector */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground">
+                    <Globe className="h-[18px] w-[18px]" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => changeLanguage('fr')}>
+                    Français
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => changeLanguage('en')}>
+                    English
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground">
+                <Bell className="h-[18px] w-[18px]" />
+              </Button>
+              <div className="h-6 w-px bg-border mx-1"></div>
+              
+              {/* User Profile Menu */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <div className="flex items-center gap-3 cursor-pointer hover:bg-muted/50 p-1.5 rounded-md transition-colors">
+                    <div className="text-right hidden sm:block">
+                      <p className="text-[13px] font-bold leading-tight">{user?.name || 'Utilisateur'}</p>
+                      <p className="text-[11px] text-muted-foreground capitalize">{roleName}</p>
+                    </div>
+                    <div className="h-9 w-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-sm shrink-0">
+                      {user?.name?.charAt(0) || 'U'}
+                    </div>
+                  </div>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel>Mon Compte</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem>
+                    <User className="mr-2 h-4 w-4" />
+                    <span>Profil</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => logout.mutate()} className="text-destructive focus:text-destructive">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Déconnexion</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </header>
+          
+          {/* Outlet Content Container */}
+          <div className="flex-1 overflow-y-auto p-6 bg-background">
+            <Outlet />
+          </div>
+        </main>
+      </div>
   );
 }
