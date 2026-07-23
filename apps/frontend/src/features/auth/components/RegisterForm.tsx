@@ -49,7 +49,7 @@ export function RegisterForm() {
             <CardDescription>{t('auth.register.description')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {error && <div className="text-sm text-destructive">{error}</div>}
+            {error ? <div className="text-sm text-destructive">{error}</div> : null}
             <div className="space-y-2">
               <Label htmlFor="name">{t('auth.register.name')}</Label>
               <Input

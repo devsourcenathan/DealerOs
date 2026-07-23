@@ -4,7 +4,23 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Resources\UserResource;
+use App\Http\Controllers\Api\Organization\UserController;
+use App\Http\Controllers\Api\Organization\RoleController;
+use App\Http\Controllers\Api\Organization\SettingsController;
+use App\Http\Controllers\Api\Organization\ActivityLogController;
 
-Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
-    return new UserResource($request->user());
+Route::middleware(['auth:sanctum'])->group(function () {
+    Route::get('/user', function (Request $request) {
+        return new UserResource($request->user());
+    });
+
+    Route::prefix('organization')->group(function () {
+        Route::get('settings', [SettingsController::class, 'show']);
+        Route::put('settings', [SettingsController::class, 'update']);
+        
+        Route::apiResource('users', UserController::class)->except(['show']);
+        Route::apiResource('roles', RoleController::class)->except(['show']);
+        
+        Route::get('activity-logs', [ActivityLogController::class, 'index']);
+    });
 });

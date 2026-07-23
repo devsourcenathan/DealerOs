@@ -13,6 +13,10 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated.index'
+import { Route as AuthenticatedOrganizationActivityRouteImport } from './routes/_authenticated/organization/activity'
+import { Route as AuthenticatedOrganizationRolesRouteImport } from './routes/_authenticated/organization/roles'
+import { Route as AuthenticatedOrganizationSettingsRouteImport } from './routes/_authenticated/organization/settings'
+import { Route as AuthenticatedOrganizationTeamRouteImport } from './routes/_authenticated/organization/team'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
@@ -33,16 +37,48 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedOrganizationActivityRoute =
+  AuthenticatedOrganizationActivityRouteImport.update({
+    id: '/organization/activity',
+    path: '/organization/activity',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedOrganizationRolesRoute =
+  AuthenticatedOrganizationRolesRouteImport.update({
+    id: '/organization/roles',
+    path: '/organization/roles',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedOrganizationSettingsRoute =
+  AuthenticatedOrganizationSettingsRouteImport.update({
+    id: '/organization/settings',
+    path: '/organization/settings',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedOrganizationTeamRoute =
+  AuthenticatedOrganizationTeamRouteImport.update({
+    id: '/organization/team',
+    path: '/organization/team',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/organization/activity': typeof AuthenticatedOrganizationActivityRoute
+  '/organization/roles': typeof AuthenticatedOrganizationRolesRoute
+  '/organization/settings': typeof AuthenticatedOrganizationSettingsRoute
+  '/organization/team': typeof AuthenticatedOrganizationTeamRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/': typeof AuthenticatedIndexRoute
+  '/organization/activity': typeof AuthenticatedOrganizationActivityRoute
+  '/organization/roles': typeof AuthenticatedOrganizationRolesRoute
+  '/organization/settings': typeof AuthenticatedOrganizationSettingsRoute
+  '/organization/team': typeof AuthenticatedOrganizationTeamRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -50,14 +86,40 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/organization/activity': typeof AuthenticatedOrganizationActivityRoute
+  '/_authenticated/organization/roles': typeof AuthenticatedOrganizationRolesRoute
+  '/_authenticated/organization/settings': typeof AuthenticatedOrganizationSettingsRoute
+  '/_authenticated/organization/team': typeof AuthenticatedOrganizationTeamRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/register'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/register'
+    | '/organization/activity'
+    | '/organization/roles'
+    | '/organization/settings'
+    | '/organization/team'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/register' | '/'
+  to:
+    | '/login'
+    | '/register'
+    | '/'
+    | '/organization/activity'
+    | '/organization/roles'
+    | '/organization/settings'
+    | '/organization/team'
   id:
-    '__root__' | '/_authenticated' | '/login' | '/register' | '/_authenticated/'
+    | '__root__'
+    | '/_authenticated'
+    | '/login'
+    | '/register'
+    | '/_authenticated/'
+    | '/_authenticated/organization/activity'
+    | '/_authenticated/organization/roles'
+    | '/_authenticated/organization/settings'
+    | '/_authenticated/organization/team'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -96,15 +158,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/organization/activity': {
+      id: '/_authenticated/organization/activity'
+      path: '/organization/activity'
+      fullPath: '/organization/activity'
+      preLoaderRoute: typeof AuthenticatedOrganizationActivityRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/organization/roles': {
+      id: '/_authenticated/organization/roles'
+      path: '/organization/roles'
+      fullPath: '/organization/roles'
+      preLoaderRoute: typeof AuthenticatedOrganizationRolesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/organization/settings': {
+      id: '/_authenticated/organization/settings'
+      path: '/organization/settings'
+      fullPath: '/organization/settings'
+      preLoaderRoute: typeof AuthenticatedOrganizationSettingsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/organization/team': {
+      id: '/_authenticated/organization/team'
+      path: '/organization/team'
+      fullPath: '/organization/team'
+      preLoaderRoute: typeof AuthenticatedOrganizationTeamRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
 interface AuthenticatedRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedOrganizationActivityRoute: typeof AuthenticatedOrganizationActivityRoute
+  AuthenticatedOrganizationRolesRoute: typeof AuthenticatedOrganizationRolesRoute
+  AuthenticatedOrganizationSettingsRoute: typeof AuthenticatedOrganizationSettingsRoute
+  AuthenticatedOrganizationTeamRoute: typeof AuthenticatedOrganizationTeamRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedOrganizationActivityRoute:
+    AuthenticatedOrganizationActivityRoute,
+  AuthenticatedOrganizationRolesRoute: AuthenticatedOrganizationRolesRoute,
+  AuthenticatedOrganizationSettingsRoute:
+    AuthenticatedOrganizationSettingsRoute,
+  AuthenticatedOrganizationTeamRoute: AuthenticatedOrganizationTeamRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

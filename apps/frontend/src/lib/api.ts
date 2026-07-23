@@ -6,7 +6,8 @@ const api = axios.create({
     'X-Requested-With': 'XMLHttpRequest',
     Accept: 'application/json',
   },
-  withCredentials: true, // Pour Sanctum CSRF cookies
+  withCredentials: true,
+  withXSRFToken: true,
 });
 
 api.interceptors.response.use(

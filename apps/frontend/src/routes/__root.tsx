@@ -10,11 +10,11 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   component: () => (
     <>
       <Outlet />
-      <Suspense fallback={null}>
-        {import.meta.env.DEV && (
+      {import.meta.env.DEV ? (
+        <Suspense fallback={null}>
           <TanStackRouterDevtools position="bottom-right" />
-        )}
-      </Suspense>
+        </Suspense>
+      ) : null}
     </>
   ),
 });

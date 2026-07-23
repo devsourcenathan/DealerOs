@@ -38,7 +38,28 @@ class RegisteredUserController extends Controller
             'organization_id' => $organization->id,
         ]);
 
-        $user->assignRole('owner');
+        // Configure spatie permission team id for this request
+        setPermissionsTeamId($organization->id);
+
+        $ownerRole = \Spatie\Permission\Models\Role::firstOrCreate([
+            'name' => 'owner',
+            'organization_id' => $organization->id,
+            'guard_name' => 'web',
+        ]);
+        
+        // Let's also create default roles for the organization
+        \Spatie\Permission\Models\Role::firstOrCreate([
+            'name' => 'admin',
+            'organization_id' => $organization->id,
+            'guard_name' => 'web',
+        ]);
+        \Spatie\Permission\Models\Role::firstOrCreate([
+            'name' => 'member',
+            'organization_id' => $organization->id,
+            'guard_name' => 'web',
+        ]);
+
+        $user->assignRole($ownerRole);
 
         event(new Registered($user));
 

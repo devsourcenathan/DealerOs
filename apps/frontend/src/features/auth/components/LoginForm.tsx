@@ -44,7 +44,7 @@ export function LoginForm() {
             <CardDescription>{t('auth.login.description')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {error && <div className="text-sm text-destructive">{error}</div>}
+            {error ? <div className="text-sm text-destructive">{error}</div> : null}
             <div className="space-y-2">
               <Label htmlFor="email">{t('auth.login.email')}</Label>
               <Input
