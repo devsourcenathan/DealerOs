@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/api';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import {
@@ -120,7 +121,7 @@ export function ProductForm() {
           </div>
           <div className="space-y-2 col-span-2">
             <Label htmlFor="productDescription">{t('catalog.products.description_label', 'Description')}</Label>
-            <Input id="productDescription" value={description} onChange={(e) => setDescription(e.target.value)} />
+            <Textarea id="productDescription" value={description} onChange={(e) => setDescription(e.target.value)} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="productBrand">{t('catalog.products.brand_label', 'Marque')}</Label>

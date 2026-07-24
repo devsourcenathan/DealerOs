@@ -11,7 +11,19 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import {
   Select,
   SelectContent,
@@ -143,7 +155,7 @@ function ProductEditSheet({ productId, open, onOpenChange }: { productId: number
           </div>
           <div className="space-y-2 col-span-2">
             <Label>{t('catalog.products.description_label', 'Description')}</Label>
-            <Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+            <Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           </div>
           <div className="space-y-2">
             <Label>{t('catalog.products.brand_label', 'Marque')}</Label>
@@ -252,36 +264,80 @@ function ProductEditSheet({ productId, open, onOpenChange }: { productId: number
   );
 }
 
+const PRODUCT_STATUS_VARIANT: Record<Product['status'], 'neutral' | 'success' | 'warning'> = {
+  draft: 'neutral',
+  active: 'success',
+  archived: 'warning',
+};
+
+function ProductStatusBadge({ status }: { status: Product['status'] }) {
+  const { t } = useTranslation();
+  return (
+    <Badge variant={PRODUCT_STATUS_VARIANT[status]}>
+      {t(`catalog.products.status_${status}`, status)}
+    </Badge>
+  );
+}
+
 function ProductActions({ product, onEdit }: { product: Product; onEdit: () => void }) {
   const { t } = useTranslation();
   const deleteMutation = useDeleteProduct();
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-8 w-8 p-0">
-          <span className="sr-only">{t('common.open_menu', 'Ouvrir le menu')}</span>
-          <MoreHorizontal className="h-4 w-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={onEdit}>{t('common.edit', 'Modifier')}</DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => {
-            if (confirm(t('catalog.products.confirm_delete', 'Êtes-vous sûr de vouloir supprimer {{name}} ?', { name: product.name }))) {
-              deleteMutation.mutate(product.id, {
-                onError: (error: any) => {
-                  toast.error(error.response?.data?.message || t('common.error', 'Erreur lors de la suppression'));
-                },
-              });
-            }
-          }}
-          className="text-destructive focus:text-destructive"
-        >
-          {t('common.delete', 'Supprimer')}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="h-8 w-8 p-0">
+            <span className="sr-only">{t('common.open_menu', 'Ouvrir le menu')}</span>
+            <MoreHorizontal className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={onEdit}>{t('common.edit', 'Modifier')}</DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              setConfirmOpen(true);
+            }}
+            className="text-destructive focus:text-destructive"
+          >
+            {t('common.delete', 'Supprimer')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('catalog.products.confirm_delete_title', 'Supprimer ce produit ?')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t(
+                'catalog.products.confirm_delete_description',
+                '{{name}} sera retiré du catalogue et de toutes les listes actives. Cette action est irréversible.',
+                { name: product.name },
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('common.cancel', 'Annuler')}</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={deleteMutation.isPending}
+              onClick={() => {
+                deleteMutation.mutate(product.id, {
+                  onError: (error: any) => {
+                    toast.error(error.response?.data?.message || t('common.error', 'Erreur lors de la suppression'));
+                  },
+                });
+              }}
+            >
+              {t('catalog.products.confirm_delete_action', 'Supprimer définitivement')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
 
@@ -331,7 +387,7 @@ export function ProductList({ initialEditingProductId, onInitialProductHandled }
               <TableCell className="font-medium">{product.name}</TableCell>
               <TableCell>{product.sku}</TableCell>
               <TableCell>{product.category?.name}</TableCell>
-              <TableCell className="capitalize">{product.status}</TableCell>
+              <TableCell><ProductStatusBadge status={product.status} /></TableCell>
               <TableCell>{formatMoney(product.selling_price_minor, currency.decimal_places, currency.symbol)}</TableCell>
               <TableCell>{product.margin_pct != null ? `${product.margin_pct}%` : '—'}</TableCell>
               <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>

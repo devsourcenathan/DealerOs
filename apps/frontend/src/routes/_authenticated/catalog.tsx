@@ -6,6 +6,7 @@ import { CategoryList } from '@/features/catalog/components/CategoryList';
 import { CategoryForm } from '@/features/catalog/components/CategoryForm';
 import { ProductList } from '@/features/catalog/components/ProductList';
 import { ProductForm } from '@/features/catalog/components/ProductForm';
+import { ProductImportDialog } from '@/features/catalog/components/ProductImportDialog';
 import { DuplicateProductsList } from '@/features/catalog/components/DuplicateProductsList';
 
 export const Route = createFileRoute('/_authenticated/catalog')({
@@ -33,7 +34,12 @@ function CatalogPage() {
             {t('catalog.page_description', 'Gérez vos catégories et vos produits.')}
           </p>
         </div>
-        {tab === 'products' && <ProductForm />}
+        {tab === 'products' && (
+          <div className="flex items-center gap-2">
+            <ProductImportDialog />
+            <ProductForm />
+          </div>
+        )}
         {tab === 'categories' && <CategoryForm />}
       </div>
 
