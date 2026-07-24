@@ -24,20 +24,47 @@ interface OrganizationSettingsResponse {
   currency: { code: string; decimal_places: number } | null;
 }
 
-export function ProductForm() {
+export interface ProductFormInitialValues {
+  name?: string;
+  description?: string;
+  brand?: string;
+  categoryId?: string;
+  sku?: string;
+  purchasePrice?: string;
+  recommendedPrice?: string;
+  sellingPrice?: string;
+  cost?: string;
+  attributes?: Record<string, string | number | boolean | null>;
+}
+
+interface ProductFormProps {
+  /** Controlled open state - used e.g. by the "Dupliquer" action, which mounts this form pre-filled without the default trigger button. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  initialValues?: ProductFormInitialValues;
+  onCreated?: (product: { id: number }) => void;
+}
+
+export function ProductForm({ open: controlledOpen, onOpenChange: controlledOnOpenChange, initialValues, onCreated }: ProductFormProps = {}) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [brand, setBrand] = useState('');
-  const [categoryId, setCategoryId] = useState('');
-  const [sku, setSku] = useState('');
+  const isControlled = controlledOpen !== undefined;
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = controlledOnOpenChange ?? setInternalOpen;
+
+  const [name, setName] = useState(initialValues?.name ?? '');
+  const [description, setDescription] = useState(initialValues?.description ?? '');
+  const [brand, setBrand] = useState(initialValues?.brand ?? '');
+  const [categoryId, setCategoryId] = useState(initialValues?.categoryId ?? '');
+  const [sku, setSku] = useState(initialValues?.sku ?? '');
   const [status, setStatus] = useState('draft');
-  const [purchasePrice, setPurchasePrice] = useState('');
-  const [recommendedPrice, setRecommendedPrice] = useState('');
-  const [sellingPrice, setSellingPrice] = useState('');
-  const [cost, setCost] = useState('');
-  const [attributes, setAttributes] = useState<Record<string, string | number | boolean | null>>({});
+  const [purchasePrice, setPurchasePrice] = useState(initialValues?.purchasePrice ?? '');
+  const [recommendedPrice, setRecommendedPrice] = useState(initialValues?.recommendedPrice ?? '');
+  const [sellingPrice, setSellingPrice] = useState(initialValues?.sellingPrice ?? '');
+  const [cost, setCost] = useState(initialValues?.cost ?? '');
+  const [attributes, setAttributes] = useState<Record<string, string | number | boolean | null>>(
+    initialValues?.attributes ?? {},
+  );
 
   const { data: categories } = useCategories();
   const { data: settings } = useQuery({
@@ -92,10 +119,11 @@ export function ProductForm() {
         attributes,
       },
       {
-        onSuccess: () => {
+        onSuccess: (product) => {
           toast.success(t('catalog.products.create_success', 'Produit créé avec succès'));
           setOpen(false);
           resetForm();
+          onCreated?.(product);
         },
         onError: (error: any) => {
           toast.error(error.response?.data?.message || t('common.error', 'Erreur'));
@@ -109,7 +137,7 @@ export function ProductForm() {
       open={open}
       onOpenChange={setOpen}
       title={t('catalog.products.create_title', 'Créer un produit')}
-      trigger={<Button>{t('catalog.products.create_button', 'Nouveau produit')}</Button>}
+      trigger={isControlled ? undefined : <Button>{t('catalog.products.create_button', 'Nouveau produit')}</Button>}
       onSubmit={handleSubmit}
       isSubmitting={createMutation.isPending}
     >

@@ -1,0 +1,354 @@
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { FormSheet } from '@/components/shared/FormSheet';
+import { useCategories } from '@/features/catalog/api/categories';
+import { useProduct, useUpdateProduct } from '@/features/catalog/api/products';
+import { ProductDynamicAttributesFields } from '@/features/catalog/components/ProductDynamicAttributesFields';
+import { ProductPhotoUploader } from '@/features/catalog/components/ProductPhotoUploader';
+import { ProductSupplierPricesCard } from '@/features/catalog/components/ProductSupplierPricesCard';
+import { PriceHistoryTimeline } from '@/features/catalog/components/PriceHistoryTimeline';
+import { useProductPriceHistory } from '@/features/catalog/api/priceHistory';
+import { AIContentGenerator } from '@/features/catalog/components/AIContentGenerator';
+import { SocialPublishButtons } from '@/features/catalog/components/SocialPublishButtons';
+import { toMajorUnits, toMinorUnits } from '@/lib/money';
+import {
+  useOrganizationCurrency,
+  useOrganizationSlug,
+} from '@/hooks/useOrganizationCurrency';
+import api from '@/lib/api';
+
+export function ProductEditSheet({
+  productId,
+  open,
+  onOpenChange,
+}: {
+  productId: number;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  const { data: product } = useProduct(productId);
+  const { data: categories } = useCategories();
+  const currency = useOrganizationCurrency();
+  const organizationSlug = useOrganizationSlug();
+  const updateMutation = useUpdateProduct();
+  const { data: priceHistory, isLoading: isPriceHistoryLoading } =
+    useProductPriceHistory(productId);
+
+  const [form, setForm] = useState<null | {
+    name: string;
+    description: string;
+    brand: string;
+    categoryId: string;
+    sku: string;
+    status: string;
+    purchasePrice: string;
+    recommendedPrice: string;
+    sellingPrice: string;
+    cost: string;
+    attributes: Record<string, string | number | boolean | null>;
+    reason: string;
+  }>(null);
+
+  useEffect(() => {
+    if (product && !form) {
+      setForm({
+        name: product.name,
+        description: product.description || '',
+        brand: product.brand || '',
+        categoryId: String(product.category_id),
+        sku: product.sku,
+        status: product.status,
+        purchasePrice: String(
+          toMajorUnits(product.purchase_price_minor, currency.decimal_places),
+        ),
+        recommendedPrice:
+          product.recommended_price_minor != null
+            ? String(
+                toMajorUnits(
+                  product.recommended_price_minor,
+                  currency.decimal_places,
+                ),
+              )
+            : '',
+        sellingPrice: String(
+          toMajorUnits(product.selling_price_minor, currency.decimal_places),
+        ),
+        cost: String(toMajorUnits(product.cost_minor, currency.decimal_places)),
+        attributes: product.attributes || {},
+        reason: '',
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product]);
+
+  if (!product || !form) {
+    return null;
+  }
+
+  const selectedCategory = categories?.find(
+    (c) => String(c.id) === form.categoryId,
+  );
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateMutation.mutate(
+      {
+        id: product.id,
+        name: form.name,
+        description: form.description || undefined,
+        brand: form.brand || undefined,
+        category_id: Number(form.categoryId),
+        sku: form.sku,
+        status: form.status as 'draft' | 'active' | 'archived',
+        purchase_price_minor: toMinorUnits(
+          Number(form.purchasePrice || 0),
+          currency.decimal_places,
+        ),
+        recommended_price_minor: form.recommendedPrice
+          ? toMinorUnits(Number(form.recommendedPrice), currency.decimal_places)
+          : undefined,
+        selling_price_minor: toMinorUnits(
+          Number(form.sellingPrice || 0),
+          currency.decimal_places,
+        ),
+        cost_minor: toMinorUnits(
+          Number(form.cost || 0),
+          currency.decimal_places,
+        ),
+        attributes: form.attributes,
+        reason: form.reason || undefined,
+      },
+      {
+        onSuccess: () => {
+          toast.success(
+            t('catalog.products.update_success', 'Produit mis à jour'),
+          );
+          onOpenChange(false);
+        },
+        onError: (error: any) => {
+          toast.error(
+            error.response?.data?.message || t('common.error', 'Erreur'),
+          );
+        },
+      },
+    );
+  };
+
+  return (
+    <FormSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('catalog.products.edit_title', 'Modifier le produit')}
+      onSubmit={handleSubmit}
+      isSubmitting={updateMutation.isPending}
+    >
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-2 col-span-2">
+            <Label>{t('catalog.products.name_label', 'Nom')}</Label>
+            <Input
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2 col-span-2">
+            <Label>
+              {t('catalog.products.description_label', 'Description')}
+            </Label>
+            <Textarea
+              value={form.description}
+              onChange={(e) =>
+                setForm({ ...form, description: e.target.value })
+              }
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>{t('catalog.products.brand_label', 'Marque')}</Label>
+            <Input
+              value={form.brand}
+              onChange={(e) => setForm({ ...form, brand: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>{t('catalog.products.sku_label', 'SKU')}</Label>
+            <Input
+              value={form.sku}
+              onChange={(e) => setForm({ ...form, sku: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>{t('catalog.products.category_label', 'Catégorie')}</Label>
+            <Select
+              value={form.categoryId}
+              onValueChange={(v) => setForm({ ...form, categoryId: v })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {categories?.map((category) => (
+                  <SelectItem key={category.id} value={String(category.id)}>
+                    {category.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>{t('catalog.products.status_label', 'Statut')}</Label>
+            <Select
+              value={form.status}
+              onValueChange={(v) => setForm({ ...form, status: v })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="draft">
+                  {t('catalog.products.status_draft', 'Brouillon')}
+                </SelectItem>
+                <SelectItem value="active">
+                  {t('catalog.products.status_active', 'Actif')}
+                </SelectItem>
+                <SelectItem value="archived">
+                  {t('catalog.products.status_archived', 'Archivé')}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>
+              {t('catalog.products.purchase_price_label', "Prix d'achat")}
+            </Label>
+            <Input
+              type="number"
+              step="0.01"
+              min="0"
+              value={form.purchasePrice}
+              onChange={(e) =>
+                setForm({ ...form, purchasePrice: e.target.value })
+              }
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>
+              {t('catalog.products.recommended_price_label', 'Prix conseillé')}
+            </Label>
+            <Input
+              type="number"
+              step="0.01"
+              min="0"
+              value={form.recommendedPrice}
+              onChange={(e) =>
+                setForm({ ...form, recommendedPrice: e.target.value })
+              }
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>
+              {t('catalog.products.selling_price_label', 'Prix de vente')}
+            </Label>
+            <Input
+              type="number"
+              step="0.01"
+              min="0"
+              value={form.sellingPrice}
+              onChange={(e) =>
+                setForm({ ...form, sellingPrice: e.target.value })
+              }
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>{t('catalog.products.cost_label', 'Coût')}</Label>
+            <Input
+              type="number"
+              step="0.01"
+              min="0"
+              value={form.cost}
+              onChange={(e) => setForm({ ...form, cost: e.target.value })}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label>
+            {t(
+              'catalog.products.reason_label',
+              'Motif du changement de prix (optionnel)',
+            )}
+          </Label>
+          <Input
+            value={form.reason}
+            onChange={(e) => setForm({ ...form, reason: e.target.value })}
+          />
+        </div>
+
+        <PriceHistoryTimeline
+          entries={priceHistory}
+          isLoading={isPriceHistoryLoading}
+        />
+
+        <ProductDynamicAttributesFields
+          category={selectedCategory}
+          values={form.attributes}
+          onChange={(attributes) => setForm({ ...form, attributes })}
+        />
+
+        <ProductPhotoUploader product={product} />
+
+        {organizationSlug && product.slug && product.status === 'active' && (
+          <div className="space-y-2">
+            <Label className="text-sm font-semibold">
+              {t('catalog.products.public_page_label', 'Boutique publique')}
+            </Label>
+            <div className="flex gap-4 text-sm">
+              <a
+                className="text-primary hover:underline"
+                href={`${api.defaults.baseURL}/shop/${organizationSlug}/p/${product.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t(
+                  'catalog.products.view_public_page',
+                  'Voir la fiche publique',
+                )}
+              </a>
+              <a
+                className="text-primary hover:underline"
+                href={`${api.defaults.baseURL}/shop/${organizationSlug}/p/${product.slug}/qr`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('catalog.products.view_qr_code', 'Voir le QR code')}
+              </a>
+            </div>
+          </div>
+        )}
+
+        <AIContentGenerator
+          productId={product.id}
+          onApplyTitle={(title) => setForm({ ...form, name: title })}
+          onApplyDescription={(description) =>
+            setForm({ ...form, description })
+          }
+        />
+
+        <SocialPublishButtons productId={product.id} />
+
+        <ProductSupplierPricesCard productId={product.id} />
+      </div>
+    </FormSheet>
+  );
+}

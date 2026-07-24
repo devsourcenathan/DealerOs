@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { CategoryList } from '@/features/catalog/components/CategoryList';
@@ -17,12 +17,11 @@ type Tab = 'products' | 'categories' | 'duplicates';
 
 function CatalogPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>('products');
-  const [pendingProductId, setPendingProductId] = useState<number | null>(null);
 
   const viewProductFromDuplicates = (productId: number) => {
-    setPendingProductId(productId);
-    setTab('products');
+    navigate({ to: '/catalog/$productId', params: { productId: String(productId) } });
   };
 
   return (
@@ -76,12 +75,7 @@ function CatalogPage() {
         </button>
       </div>
 
-      {tab === 'products' && (
-        <ProductList
-          initialEditingProductId={pendingProductId}
-          onInitialProductHandled={() => setPendingProductId(null)}
-        />
-      )}
+      {tab === 'products' && <ProductList />}
       {tab === 'categories' && <CategoryList />}
       {tab === 'duplicates' && <DuplicateProductsList onViewProduct={viewProductFromDuplicates} />}
     </div>

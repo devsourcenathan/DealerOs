@@ -25,6 +25,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminPlansRouteImport } from './routes/admin/plans'
 import { Route as AdminStorageRouteImport } from './routes/admin/storage'
 import { Route as AdminSubscriptionsRouteImport } from './routes/admin/subscriptions'
+import { Route as AuthenticatedCatalogProductIdRouteImport } from './routes/_authenticated/catalog.$productId'
 import { Route as AuthenticatedOrganizationActivityRouteImport } from './routes/_authenticated/organization/activity'
 import { Route as AuthenticatedOrganizationRolesRouteImport } from './routes/_authenticated/organization/roles'
 import { Route as AuthenticatedOrganizationSettingsRouteImport } from './routes/_authenticated/organization/settings'
@@ -110,6 +111,12 @@ const AdminSubscriptionsRoute = AdminSubscriptionsRouteImport.update({
   path: '/subscriptions',
   getParentRoute: () => AdminRoute,
 } as any)
+const AuthenticatedCatalogProductIdRoute =
+  AuthenticatedCatalogProductIdRouteImport.update({
+    id: '/$productId',
+    path: '/$productId',
+    getParentRoute: () => AuthenticatedCatalogRoute,
+  } as any)
 const AuthenticatedOrganizationActivityRoute =
   AuthenticatedOrganizationActivityRouteImport.update({
     id: '/organization/activity',
@@ -140,7 +147,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
-  '/catalog': typeof AuthenticatedCatalogRoute
+  '/catalog': typeof AuthenticatedCatalogRouteWithChildren
   '/clients': typeof AuthenticatedClientsRoute
   '/expenses': typeof AuthenticatedExpensesRoute
   '/orders': typeof AuthenticatedOrdersRoute
@@ -151,6 +158,7 @@ export interface FileRoutesByFullPath {
   '/admin/storage': typeof AdminStorageRoute
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/admin/': typeof AdminIndexRoute
+  '/catalog/$productId': typeof AuthenticatedCatalogProductIdRoute
   '/organization/activity': typeof AuthenticatedOrganizationActivityRoute
   '/organization/roles': typeof AuthenticatedOrganizationRolesRoute
   '/organization/settings': typeof AuthenticatedOrganizationSettingsRoute
@@ -159,7 +167,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
-  '/catalog': typeof AuthenticatedCatalogRoute
+  '/catalog': typeof AuthenticatedCatalogRouteWithChildren
   '/clients': typeof AuthenticatedClientsRoute
   '/expenses': typeof AuthenticatedExpensesRoute
   '/orders': typeof AuthenticatedOrdersRoute
@@ -171,6 +179,7 @@ export interface FileRoutesByTo {
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/': typeof AuthenticatedIndexRoute
   '/admin': typeof AdminIndexRoute
+  '/catalog/$productId': typeof AuthenticatedCatalogProductIdRoute
   '/organization/activity': typeof AuthenticatedOrganizationActivityRoute
   '/organization/roles': typeof AuthenticatedOrganizationRolesRoute
   '/organization/settings': typeof AuthenticatedOrganizationSettingsRoute
@@ -182,7 +191,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
-  '/_authenticated/catalog': typeof AuthenticatedCatalogRoute
+  '/_authenticated/catalog': typeof AuthenticatedCatalogRouteWithChildren
   '/_authenticated/clients': typeof AuthenticatedClientsRoute
   '/_authenticated/expenses': typeof AuthenticatedExpensesRoute
   '/_authenticated/orders': typeof AuthenticatedOrdersRoute
@@ -194,6 +203,7 @@ export interface FileRoutesById {
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/admin/': typeof AdminIndexRoute
+  '/_authenticated/catalog/$productId': typeof AuthenticatedCatalogProductIdRoute
   '/_authenticated/organization/activity': typeof AuthenticatedOrganizationActivityRoute
   '/_authenticated/organization/roles': typeof AuthenticatedOrganizationRolesRoute
   '/_authenticated/organization/settings': typeof AuthenticatedOrganizationSettingsRoute
@@ -217,6 +227,7 @@ export interface FileRouteTypes {
     | '/admin/storage'
     | '/admin/subscriptions'
     | '/admin/'
+    | '/catalog/$productId'
     | '/organization/activity'
     | '/organization/roles'
     | '/organization/settings'
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/admin/subscriptions'
     | '/'
     | '/admin'
+    | '/catalog/$productId'
     | '/organization/activity'
     | '/organization/roles'
     | '/organization/settings'
@@ -259,6 +271,7 @@ export interface FileRouteTypes {
     | '/admin/subscriptions'
     | '/_authenticated/'
     | '/admin/'
+    | '/_authenticated/catalog/$productId'
     | '/_authenticated/organization/activity'
     | '/_authenticated/organization/roles'
     | '/_authenticated/organization/settings'
@@ -386,6 +399,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSubscriptionsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_authenticated/catalog/$productId': {
+      id: '/_authenticated/catalog/$productId'
+      path: '/$productId'
+      fullPath: '/catalog/$productId'
+      preLoaderRoute: typeof AuthenticatedCatalogProductIdRouteImport
+      parentRoute: typeof AuthenticatedCatalogRoute
+    }
     '/_authenticated/organization/activity': {
       id: '/_authenticated/organization/activity'
       path: '/organization/activity'
@@ -417,8 +437,19 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedCatalogRouteChildren {
+  AuthenticatedCatalogProductIdRoute: typeof AuthenticatedCatalogProductIdRoute
+}
+
+const AuthenticatedCatalogRouteChildren: AuthenticatedCatalogRouteChildren = {
+  AuthenticatedCatalogProductIdRoute: AuthenticatedCatalogProductIdRoute,
+}
+
+const AuthenticatedCatalogRouteWithChildren =
+  AuthenticatedCatalogRoute._addFileChildren(AuthenticatedCatalogRouteChildren)
+
 interface AuthenticatedRouteChildren {
-  AuthenticatedCatalogRoute: typeof AuthenticatedCatalogRoute
+  AuthenticatedCatalogRoute: typeof AuthenticatedCatalogRouteWithChildren
   AuthenticatedClientsRoute: typeof AuthenticatedClientsRoute
   AuthenticatedExpensesRoute: typeof AuthenticatedExpensesRoute
   AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRoute
@@ -433,7 +464,7 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedCatalogRoute: AuthenticatedCatalogRoute,
+  AuthenticatedCatalogRoute: AuthenticatedCatalogRouteWithChildren,
   AuthenticatedClientsRoute: AuthenticatedClientsRoute,
   AuthenticatedExpensesRoute: AuthenticatedExpensesRoute,
   AuthenticatedOrdersRoute: AuthenticatedOrdersRoute,
