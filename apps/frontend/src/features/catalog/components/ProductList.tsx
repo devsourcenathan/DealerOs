@@ -39,6 +39,9 @@ import {
 import { ProductDynamicAttributesFields } from '@/features/catalog/components/ProductDynamicAttributesFields';
 import { ProductPhotoUploader } from '@/features/catalog/components/ProductPhotoUploader';
 import { ProductSupplierPricesCard } from '@/features/catalog/components/ProductSupplierPricesCard';
+import { PriceHistoryTimeline } from '@/features/catalog/components/PriceHistoryTimeline';
+import { useProductPriceHistory } from '@/features/catalog/api/priceHistory';
+import { AIContentGenerator } from '@/features/catalog/components/AIContentGenerator';
 import { formatMoney, toMajorUnits, toMinorUnits } from '@/lib/money';
 import { useOrganizationCurrency } from '@/hooks/useOrganizationCurrency';
 
@@ -48,6 +51,7 @@ function ProductEditSheet({ productId, open, onOpenChange }: { productId: number
   const { data: categories } = useCategories();
   const currency = useOrganizationCurrency();
   const updateMutation = useUpdateProduct();
+  const { data: priceHistory, isLoading: isPriceHistoryLoading } = useProductPriceHistory(productId);
 
   const [form, setForm] = useState<null | {
     name: string;
@@ -197,6 +201,8 @@ function ProductEditSheet({ productId, open, onOpenChange }: { productId: number
           <Input value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />
         </div>
 
+        <PriceHistoryTimeline entries={priceHistory} isLoading={isPriceHistoryLoading} />
+
         <ProductDynamicAttributesFields
           category={selectedCategory}
           values={form.attributes}
@@ -204,6 +210,12 @@ function ProductEditSheet({ productId, open, onOpenChange }: { productId: number
         />
 
         <ProductPhotoUploader product={product} />
+
+        <AIContentGenerator
+          productId={product.id}
+          onApplyTitle={(title) => setForm({ ...form, name: title })}
+          onApplyDescription={(description) => setForm({ ...form, description })}
+        />
 
         <ProductSupplierPricesCard productId={product.id} />
       </div>
@@ -244,12 +256,27 @@ function ProductActions({ product, onEdit }: { product: Product; onEdit: () => v
   );
 }
 
-export function ProductList() {
+interface ProductListProps {
+  /** Set when navigating in from another tab (e.g. the duplicates list) to open a specific product's edit sheet. */
+  initialEditingProductId?: number | null;
+  /** Called once the initial id above has been applied, so the parent can clear it and avoid reopening on remount. */
+  onInitialProductHandled?: () => void;
+}
+
+export function ProductList({ initialEditingProductId, onInitialProductHandled }: ProductListProps = {}) {
   const { t } = useTranslation();
   const { data: products, isLoading } = useProducts();
   const currency = useOrganizationCurrency();
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (initialEditingProductId) {
+      setEditingProductId(initialEditingProductId);
+      onInitialProductHandled?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialEditingProductId]);
 
   if (isLoading) {
     return <div>{t('common.loading', 'Chargement...')}</div>;

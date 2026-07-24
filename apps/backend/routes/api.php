@@ -17,6 +17,10 @@ use App\Http\Controllers\Api\Organization\ProductController;
 use App\Http\Controllers\Api\Organization\SupplierController;
 use App\Http\Controllers\Api\Organization\SupplierContactController;
 use App\Http\Controllers\Api\Organization\SupplierProductController;
+use App\Http\Controllers\Api\Organization\PriceHistoryController;
+use App\Http\Controllers\Api\Organization\DuplicateController;
+use App\Http\Controllers\Api\Organization\AIContentController;
+use App\Http\Controllers\Api\Organization\DashboardController;
 
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/user', function (Request $request) {
@@ -58,7 +62,13 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::put('categories/{category}/attributes/{attribute}', [CategoryAttributeController::class, 'update']);
         Route::delete('categories/{category}/attributes/{attribute}', [CategoryAttributeController::class, 'destroy']);
 
+        // Must be registered before apiResource('products') so 'duplicates' isn't
+        // swallowed by the products/{product} wildcard route.
+        Route::get('products/duplicates', [DuplicateController::class, 'index']);
+
         Route::apiResource('products', ProductController::class);
+        Route::get('products/{product}/price-history', [PriceHistoryController::class, 'product']);
+        Route::post('products/{product}/ai-suggestions', [AIContentController::class, 'generate']);
 
         Route::apiResource('suppliers', SupplierController::class);
         Route::post('suppliers/{supplier}/contacts', [SupplierContactController::class, 'store']);
@@ -69,8 +79,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('suppliers/{supplier}/products', [SupplierProductController::class, 'store']);
         Route::put('suppliers/{supplier}/products/{productSupplier}', [SupplierProductController::class, 'update']);
         Route::delete('suppliers/{supplier}/products/{productSupplier}', [SupplierProductController::class, 'destroy']);
+        Route::get('suppliers/{supplier}/products/{productSupplier}/price-history', [PriceHistoryController::class, 'supplierProduct']);
 
         Route::get('activity-logs', [ActivityLogController::class, 'index']);
+        Route::get('dashboard', [DashboardController::class, 'index']);
     });
 
     // Global Admin Routes

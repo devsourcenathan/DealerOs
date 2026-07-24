@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -28,6 +28,13 @@ export function ProductSupplierPricesCard({ productId }: { productId: number }) 
 
   const attachMutation = useAttachSupplierProduct();
   const detachMutation = useDetachSupplierProduct();
+
+  // Comparateur : trier du moins cher au plus cher pour repérer le meilleur choix.
+  const sortedTariffs = useMemo(
+    () => [...(product?.product_suppliers || [])].sort((a, b) => a.price_minor - b.price_minor),
+    [product?.product_suppliers],
+  );
+  const bestPriceId = sortedTariffs.length > 1 ? sortedTariffs[0].id : null;
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,18 +72,23 @@ export function ProductSupplierPricesCard({ productId }: { productId: number }) 
         </p>
       </div>
       <div className="space-y-2">
-        {(!product?.product_suppliers || product.product_suppliers.length === 0) && (
+        {sortedTariffs.length === 0 && (
           <p className="text-sm text-muted-foreground">
             {t('catalog.products.no_supplier_prices', 'Aucun fournisseur associé pour le moment.')}
           </p>
         )}
-        {product?.product_suppliers?.map((ps) => (
+        {sortedTariffs.map((ps) => (
           <div key={ps.id} className="flex items-center justify-between rounded-md border border-input px-3 py-1.5 text-sm">
-            <span>
-              <span className="font-medium">{ps.supplier?.name}</span>{' '}
+            <span className="flex items-center gap-2">
+              <span className="font-medium">{ps.supplier?.name}</span>
               <span className="text-muted-foreground">
                 {formatMoney(ps.price_minor, currency.decimal_places, currency.symbol)}
               </span>
+              {ps.id === bestPriceId && (
+                <span className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-100/50 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                  {t('catalog.products.best_price_badge', 'Meilleur prix')}
+                </span>
+              )}
             </span>
             <Button
               variant="ghost"

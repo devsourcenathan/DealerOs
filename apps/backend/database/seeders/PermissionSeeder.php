@@ -21,6 +21,9 @@ class PermissionSeeder extends Seeder
         'catalog.products.manage',
         'catalog.suppliers.view',
         'catalog.suppliers.manage',
+        'catalog.duplicates.view',
+        'catalog.ai.use',
+        'dashboard.view',
     ];
 
     public function run(): void
