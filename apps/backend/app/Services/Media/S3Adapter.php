@@ -53,6 +53,20 @@ class S3Adapter implements ObjectStorageInterface
         return (string) $request->getUri();
     }
 
+    public function getPresignedReadUrl(string $key, int $expiresInMinutes = 60): string
+    {
+        $this->ensureConfigured();
+
+        $cmd = $this->client->getCommand('GetObject', [
+            'Bucket' => $this->account->bucket,
+            'Key'    => $this->buildPath($key),
+        ]);
+
+        $request = $this->client->createPresignedRequest($cmd, "+{$expiresInMinutes} minutes");
+
+        return (string) $request->getUri();
+    }
+
     public function headObject(string $key): ?array
     {
         $this->ensureConfigured();

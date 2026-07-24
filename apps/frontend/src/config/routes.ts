@@ -2,10 +2,10 @@ export const AppRoutes = {
   HOME: '/',
   LOGIN: '/login',
   REGISTER: '/register',
-  SUPPLIERS: '/fournisseurs',
-  CATALOG: '/catalogue',
+  SUPPLIERS: '/suppliers',
+  CATALOG: '/catalog',
   CLIENTS: '/clients',
-  ORDERS: '/commandes',
+  ORDERS: '/orders',
   PUBLICATIONS: '/publications',
   
   // Organization

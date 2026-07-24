@@ -14,11 +14,11 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated.index'
-import { Route as AuthenticatedCatalogueRouteImport } from './routes/_authenticated/catalogue'
+import { Route as AuthenticatedCatalogRouteImport } from './routes/_authenticated/catalog'
 import { Route as AuthenticatedClientsRouteImport } from './routes/_authenticated/clients'
-import { Route as AuthenticatedCommandesRouteImport } from './routes/_authenticated/commandes'
-import { Route as AuthenticatedFournisseursRouteImport } from './routes/_authenticated/fournisseurs'
+import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
 import { Route as AuthenticatedPublicationsRouteImport } from './routes/_authenticated/publications'
+import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authenticated/suppliers'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminStorageRouteImport } from './routes/admin/storage'
 import { Route as AuthenticatedOrganizationActivityRouteImport } from './routes/_authenticated/organization/activity'
@@ -50,9 +50,9 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedCatalogueRoute = AuthenticatedCatalogueRouteImport.update({
-  id: '/catalogue',
-  path: '/catalogue',
+const AuthenticatedCatalogRoute = AuthenticatedCatalogRouteImport.update({
+  id: '/catalog',
+  path: '/catalog',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedClientsRoute = AuthenticatedClientsRouteImport.update({
@@ -60,23 +60,22 @@ const AuthenticatedClientsRoute = AuthenticatedClientsRouteImport.update({
   path: '/clients',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedCommandesRoute = AuthenticatedCommandesRouteImport.update({
-  id: '/commandes',
-  path: '/commandes',
+const AuthenticatedOrdersRoute = AuthenticatedOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedFournisseursRoute =
-  AuthenticatedFournisseursRouteImport.update({
-    id: '/fournisseurs',
-    path: '/fournisseurs',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
 const AuthenticatedPublicationsRoute =
   AuthenticatedPublicationsRouteImport.update({
     id: '/publications',
     path: '/publications',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedSuppliersRoute = AuthenticatedSuppliersRouteImport.update({
+  id: '/suppliers',
+  path: '/suppliers',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -117,11 +116,11 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
-  '/catalogue': typeof AuthenticatedCatalogueRoute
+  '/catalog': typeof AuthenticatedCatalogRoute
   '/clients': typeof AuthenticatedClientsRoute
-  '/commandes': typeof AuthenticatedCommandesRoute
-  '/fournisseurs': typeof AuthenticatedFournisseursRoute
+  '/orders': typeof AuthenticatedOrdersRoute
   '/publications': typeof AuthenticatedPublicationsRoute
+  '/suppliers': typeof AuthenticatedSuppliersRoute
   '/admin/storage': typeof AdminStorageRoute
   '/admin/': typeof AdminIndexRoute
   '/organization/activity': typeof AuthenticatedOrganizationActivityRoute
@@ -132,11 +131,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
-  '/catalogue': typeof AuthenticatedCatalogueRoute
+  '/catalog': typeof AuthenticatedCatalogRoute
   '/clients': typeof AuthenticatedClientsRoute
-  '/commandes': typeof AuthenticatedCommandesRoute
-  '/fournisseurs': typeof AuthenticatedFournisseursRoute
+  '/orders': typeof AuthenticatedOrdersRoute
   '/publications': typeof AuthenticatedPublicationsRoute
+  '/suppliers': typeof AuthenticatedSuppliersRoute
   '/admin/storage': typeof AdminStorageRoute
   '/': typeof AuthenticatedIndexRoute
   '/admin': typeof AdminIndexRoute
@@ -151,11 +150,11 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
-  '/_authenticated/catalogue': typeof AuthenticatedCatalogueRoute
+  '/_authenticated/catalog': typeof AuthenticatedCatalogRoute
   '/_authenticated/clients': typeof AuthenticatedClientsRoute
-  '/_authenticated/commandes': typeof AuthenticatedCommandesRoute
-  '/_authenticated/fournisseurs': typeof AuthenticatedFournisseursRoute
+  '/_authenticated/orders': typeof AuthenticatedOrdersRoute
   '/_authenticated/publications': typeof AuthenticatedPublicationsRoute
+  '/_authenticated/suppliers': typeof AuthenticatedSuppliersRoute
   '/admin/storage': typeof AdminStorageRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/admin/': typeof AdminIndexRoute
@@ -171,11 +170,11 @@ export interface FileRouteTypes {
     | '/admin'
     | '/login'
     | '/register'
-    | '/catalogue'
+    | '/catalog'
     | '/clients'
-    | '/commandes'
-    | '/fournisseurs'
+    | '/orders'
     | '/publications'
+    | '/suppliers'
     | '/admin/storage'
     | '/admin/'
     | '/organization/activity'
@@ -186,11 +185,11 @@ export interface FileRouteTypes {
   to:
     | '/login'
     | '/register'
-    | '/catalogue'
+    | '/catalog'
     | '/clients'
-    | '/commandes'
-    | '/fournisseurs'
+    | '/orders'
     | '/publications'
+    | '/suppliers'
     | '/admin/storage'
     | '/'
     | '/admin'
@@ -204,11 +203,11 @@ export interface FileRouteTypes {
     | '/admin'
     | '/login'
     | '/register'
-    | '/_authenticated/catalogue'
+    | '/_authenticated/catalog'
     | '/_authenticated/clients'
-    | '/_authenticated/commandes'
-    | '/_authenticated/fournisseurs'
+    | '/_authenticated/orders'
     | '/_authenticated/publications'
+    | '/_authenticated/suppliers'
     | '/admin/storage'
     | '/_authenticated/'
     | '/admin/'
@@ -262,11 +261,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/catalogue': {
-      id: '/_authenticated/catalogue'
-      path: '/catalogue'
-      fullPath: '/catalogue'
-      preLoaderRoute: typeof AuthenticatedCatalogueRouteImport
+    '/_authenticated/catalog': {
+      id: '/_authenticated/catalog'
+      path: '/catalog'
+      fullPath: '/catalog'
+      preLoaderRoute: typeof AuthenticatedCatalogRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/clients': {
@@ -276,18 +275,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClientsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/commandes': {
-      id: '/_authenticated/commandes'
-      path: '/commandes'
-      fullPath: '/commandes'
-      preLoaderRoute: typeof AuthenticatedCommandesRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/fournisseurs': {
-      id: '/_authenticated/fournisseurs'
-      path: '/fournisseurs'
-      fullPath: '/fournisseurs'
-      preLoaderRoute: typeof AuthenticatedFournisseursRouteImport
+    '/_authenticated/orders': {
+      id: '/_authenticated/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof AuthenticatedOrdersRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/publications': {
@@ -295,6 +287,13 @@ declare module '@tanstack/react-router' {
       path: '/publications'
       fullPath: '/publications'
       preLoaderRoute: typeof AuthenticatedPublicationsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/suppliers': {
+      id: '/_authenticated/suppliers'
+      path: '/suppliers'
+      fullPath: '/suppliers'
+      preLoaderRoute: typeof AuthenticatedSuppliersRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/admin/': {
@@ -343,11 +342,11 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteChildren {
-  AuthenticatedCatalogueRoute: typeof AuthenticatedCatalogueRoute
+  AuthenticatedCatalogRoute: typeof AuthenticatedCatalogRoute
   AuthenticatedClientsRoute: typeof AuthenticatedClientsRoute
-  AuthenticatedCommandesRoute: typeof AuthenticatedCommandesRoute
-  AuthenticatedFournisseursRoute: typeof AuthenticatedFournisseursRoute
+  AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRoute
   AuthenticatedPublicationsRoute: typeof AuthenticatedPublicationsRoute
+  AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedOrganizationActivityRoute: typeof AuthenticatedOrganizationActivityRoute
   AuthenticatedOrganizationRolesRoute: typeof AuthenticatedOrganizationRolesRoute
@@ -356,11 +355,11 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedCatalogueRoute: AuthenticatedCatalogueRoute,
+  AuthenticatedCatalogRoute: AuthenticatedCatalogRoute,
   AuthenticatedClientsRoute: AuthenticatedClientsRoute,
-  AuthenticatedCommandesRoute: AuthenticatedCommandesRoute,
-  AuthenticatedFournisseursRoute: AuthenticatedFournisseursRoute,
+  AuthenticatedOrdersRoute: AuthenticatedOrdersRoute,
   AuthenticatedPublicationsRoute: AuthenticatedPublicationsRoute,
+  AuthenticatedSuppliersRoute: AuthenticatedSuppliersRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedOrganizationActivityRoute:
     AuthenticatedOrganizationActivityRoute,

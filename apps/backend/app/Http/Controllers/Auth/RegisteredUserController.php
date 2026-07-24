@@ -29,6 +29,7 @@ class RegisteredUserController extends Controller
 
         $organization = \App\Models\Organization::create([
             'name' => 'Entreprise de ' . $request->name,
+            'currency_id' => \App\Models\Currency::orderBy('code')->value('id'),
         ]);
 
         $user = User::create([

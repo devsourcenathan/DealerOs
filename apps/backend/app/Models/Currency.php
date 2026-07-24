@@ -13,5 +13,10 @@ class Currency extends Model
         'name',
         'code',
         'symbol',
+        'decimal_places',
+    ];
+
+    protected $casts = [
+        'decimal_places' => 'integer',
     ];
 }

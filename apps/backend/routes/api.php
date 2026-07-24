@@ -11,6 +11,12 @@ use App\Http\Controllers\Api\Organization\ActivityLogController;
 use App\Http\Controllers\Api\Organization\TaxController;
 use App\Http\Controllers\Api\Organization\CurrencyController;
 use App\Http\Controllers\Api\Organization\PermissionController;
+use App\Http\Controllers\Api\Organization\CategoryController;
+use App\Http\Controllers\Api\Organization\CategoryAttributeController;
+use App\Http\Controllers\Api\Organization\ProductController;
+use App\Http\Controllers\Api\Organization\SupplierController;
+use App\Http\Controllers\Api\Organization\SupplierContactController;
+use App\Http\Controllers\Api\Organization\SupplierProductController;
 
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/user', function (Request $request) {
@@ -46,6 +52,23 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::apiResource('taxes', TaxController::class)->except(['show']);
         Route::get('currencies', [CurrencyController::class, 'index']);
         Route::get('permissions', [PermissionController::class, 'index']);
+
+        Route::apiResource('categories', CategoryController::class)->except(['show']);
+        Route::post('categories/{category}/attributes', [CategoryAttributeController::class, 'store']);
+        Route::put('categories/{category}/attributes/{attribute}', [CategoryAttributeController::class, 'update']);
+        Route::delete('categories/{category}/attributes/{attribute}', [CategoryAttributeController::class, 'destroy']);
+
+        Route::apiResource('products', ProductController::class);
+
+        Route::apiResource('suppliers', SupplierController::class);
+        Route::post('suppliers/{supplier}/contacts', [SupplierContactController::class, 'store']);
+        Route::put('suppliers/{supplier}/contacts/{contact}', [SupplierContactController::class, 'update']);
+        Route::delete('suppliers/{supplier}/contacts/{contact}', [SupplierContactController::class, 'destroy']);
+
+        Route::get('suppliers/{supplier}/products', [SupplierProductController::class, 'index']);
+        Route::post('suppliers/{supplier}/products', [SupplierProductController::class, 'store']);
+        Route::put('suppliers/{supplier}/products/{productSupplier}', [SupplierProductController::class, 'update']);
+        Route::delete('suppliers/{supplier}/products/{productSupplier}', [SupplierProductController::class, 'destroy']);
 
         Route::get('activity-logs', [ActivityLogController::class, 'index']);
     });

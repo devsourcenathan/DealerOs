@@ -204,3 +204,20 @@ Cette checklist doit ÃƒÆ’Ã‚Âªtre entiÃƒÆ’Ã‚Â¨rement validÃ�
 - Ne cocher une case que lorsqu'elle est testÃƒÆ’Ã‚Â©e ou vÃƒÆ’Ã‚Â©rifiÃƒÆ’Ã‚Â©e ; une implÃƒÆ’Ã‚Â©mentation non validÃƒÆ’Ã‚Â©e reste Ãƒâ€šÃ‚Â« en cours Ãƒâ€šÃ‚Â».
 - Tout ajout hors pÃƒÆ’Ã‚Â©rimÃƒÆ’Ã‚Â¨tre doit ÃƒÆ’Ã‚Âªtre reportÃƒÆ’Ã‚Â© ÃƒÆ’Ã‚Â  la phase appropriÃƒÆ’Ã‚Â©e de `docs/Roadmap.md` ou faire l'objet d'une dÃƒÆ’Ã‚Â©cision explicitement approuvÃƒÆ’Ã‚Â©e.
 - Le prochain travail autorisÃƒÆ’Ã‚Â© est le jalon **2.1 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Socle applicatif et environnement**.
+
+---
+
+## 6. Décision explicite : passage à la Phase 1 avec dette technique documentée
+
+**Décision approuvée le 2026-07-24.** Le périmètre fonctionnel de la Phase 0 défini par `docs/Roadmap.md` (authentification, utilisateurs, rôles, permissions, paramètres d'entreprise, devises, taxes, upload de fichiers, notifications, journal d'activité, API) est considéré comme livré et testé (suite Pest 15/15). Le développement passe à la **Phase 1 — Core Commerce** sans boucler d'abord les jalons d'infrastructure/qualité listés ci-dessus.
+
+Dette technique explicitement différée (à traiter dès que la charge le justifie, pas avant) :
+
+- Pas de CI GitHub Actions, pas de Docker Compose (`postgres`/`redis`/`minio`).
+- Pint et Larastan sont installés mais pas exécutés en continu ; Vitest installé sans suite de tests ; Playwright absent.
+- Pas de contrat OpenAPI généré, pas de Horizon/queues Redis en place, pas de Sentry/OpenTelemetry.
+- Tests backend en SQLite mémoire plutôt que PostgreSQL/Testcontainers comme documenté en §12.2 de `CODE_QUALITY_STANDARDS.md`.
+- Clés primaires en `bigint` auto-incrémenté sur toutes les tables existantes, alors que `docs/engineering/CODE_QUALITY_STANDARDS.md` §5.1 impose `UUIDv7`. Point à surveiller : plus des tables Phase 1 (catégories, produits, fournisseurs, prix) sont créées sur ce même schéma, plus une migration ultérieure vers UUIDv7 sera coûteuse.
+- `any` TypeScript présent dans une large partie du frontend existant, alors que `CODE_QUALITY_STANDARDS.md` §4.2 l'interdit.
+
+Cette dette n'est pas oubliée : elle est reportée par décision explicite, conformément à la règle de suivi de la section 5.

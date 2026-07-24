@@ -15,6 +15,12 @@ class PermissionSeeder extends Seeder
         'organization.activity.view',
         'organization.media.manage',
         'admin.storage.manage',
+        'catalog.categories.view',
+        'catalog.categories.manage',
+        'catalog.products.view',
+        'catalog.products.manage',
+        'catalog.suppliers.view',
+        'catalog.suppliers.manage',
     ];
 
     public function run(): void
