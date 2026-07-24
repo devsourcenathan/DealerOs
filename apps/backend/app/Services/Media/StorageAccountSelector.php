@@ -3,7 +3,7 @@
 namespace App\Services\Media;
 
 use App\Models\StorageAccount;
-use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Facades\Cache;
 use RuntimeException;
 
 class StorageAccountSelector
@@ -38,9 +38,9 @@ class StorageAccountSelector
             throw new RuntimeException("All storage accounts are currently degraded or disabled.");
         }
 
-        // Weighted Round-Robin logic using Redis atomic counter
+        // Weighted Round-Robin logic using an atomic counter
         $totalWeight = $activeAccounts->sum('weight');
-        $counter = Redis::incr('storage_account_selector_counter');
+        $counter = Cache::increment('storage_account_selector_counter');
         
         $target = $counter % $totalWeight;
         

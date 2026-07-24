@@ -59,6 +59,8 @@ class RegisteredUserController extends Controller
             'guard_name' => 'web',
         ]);
 
+        $ownerRole->syncPermissions(\Spatie\Permission\Models\Permission::all());
+
         $user->assignRole($ownerRole);
 
         event(new Registered($user));

@@ -1,8 +1,18 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/api';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { FormSheet } from '@/components/shared/FormSheet';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,10 +22,66 @@ import {
 import { MoreHorizontal } from 'lucide-react';
 import { toast } from 'sonner';
 
-function UserActions({ user, roles }: { user: any, roles: any[] }) {
+function UserRoleEditSheet({ user, roles, open, onOpenChange }: { user: any; roles: any[]; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  
+  const [role, setRole] = useState<string>(user.roles?.[0]?.name || '');
+
+  const updateMutation = useMutation({
+    mutationFn: async () => {
+      const res = await api.put(`/api/organization/users/${user.id}`, { role });
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success(t('organization.team.update_success', 'Rôle mis à jour'));
+      onOpenChange(false);
+      queryClient.invalidateQueries({ queryKey: ['organization', 'users'] });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || t('common.error', 'Erreur'));
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!role) {
+      toast.error(t('organization.team.error_required', 'Veuillez remplir tous les champs'));
+      return;
+    }
+    updateMutation.mutate();
+  };
+
+  return (
+    <FormSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('organization.team.edit_role_title', 'Modifier le rôle de {{name}}', { name: user.name })}
+      onSubmit={handleSubmit}
+      isSubmitting={updateMutation.isPending}
+    >
+      <div className="space-y-2">
+        <Label htmlFor="edit-role">{t('organization.team.role_label', 'Rôle')}</Label>
+        <Select value={role} onValueChange={setRole}>
+          <SelectTrigger id="edit-role">
+            <SelectValue placeholder={t('organization.team.role_placeholder', 'Sélectionnez un rôle')} />
+          </SelectTrigger>
+          <SelectContent>
+            {roles?.map((r) => (
+              <SelectItem key={r.id} value={r.name}>
+                <span className="capitalize">{r.name}</span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </FormSheet>
+  );
+}
+
+function UserActions({ user, roles, onEditRole }: { user: any; roles: any[]; onEditRole: () => void }) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+
   const deleteMutation = useMutation({
     mutationFn: async () => {
       await api.delete(`/api/organization/users/${user.id}`);
@@ -38,10 +104,10 @@ function UserActions({ user, roles }: { user: any, roles: any[] }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => alert('Modification (à implémenter)')}>
+        <DropdownMenuItem onClick={onEditRole} disabled={roles.length === 0}>
           {t('organization.team.edit_role', 'Modifier le rôle')}
         </DropdownMenuItem>
-        <DropdownMenuItem 
+        <DropdownMenuItem
           onClick={() => {
             if (confirm(t('organization.team.confirm_delete', `Êtes-vous sûr de vouloir supprimer {{name}} ?`, { name: user.name }))) {
               deleteMutation.mutate();
@@ -58,6 +124,7 @@ function UserActions({ user, roles }: { user: any, roles: any[] }) {
 
 export function TeamList({ users, roles }: { users: any[], roles: any[] }) {
   const { t } = useTranslation();
+  const [editingUser, setEditingUser] = useState<any | null>(null);
 
   return (
     <Card>
@@ -85,7 +152,7 @@ export function TeamList({ users, roles }: { users: any[], roles: any[] }) {
                     ))}
                   </td>
                   <td className="p-4 align-middle text-right">
-                    <UserActions user={user} roles={roles || []} />
+                    <UserActions user={user} roles={roles || []} onEditRole={() => setEditingUser(user)} />
                   </td>
                 </tr>
               ))}
@@ -98,6 +165,14 @@ export function TeamList({ users, roles }: { users: any[], roles: any[] }) {
           </table>
         </div>
       </CardContent>
+      {editingUser && (
+        <UserRoleEditSheet
+          user={editingUser}
+          roles={roles || []}
+          open={!!editingUser}
+          onOpenChange={(open) => !open && setEditingUser(null)}
+        />
+      )}
     </Card>
   );
 }

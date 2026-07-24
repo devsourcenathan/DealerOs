@@ -1,8 +1,13 @@
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import api from '@/lib/api';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { FormSheet } from '@/components/shared/FormSheet';
+import { PermissionCheckboxList } from '@/features/organization/components/PermissionCheckboxList';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,10 +17,65 @@ import {
 import { MoreHorizontal } from 'lucide-react';
 import { toast } from 'sonner';
 
-function RoleActions({ role }: { role: any }) {
+interface Role {
+  id: number;
+  name: string;
+  permissions?: { id: number; name: string }[];
+}
+
+function RoleEditSheet({ role, open, onOpenChange }: { role: Role; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  
+  const [name, setName] = useState(role.name);
+  const [permissions, setPermissions] = useState<string[]>(role.permissions?.map((p) => p.name) || []);
+
+  const updateMutation = useMutation({
+    mutationFn: async () => {
+      const res = await api.put(`/api/organization/roles/${role.id}`, { name, permissions });
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success(t('organization.roles.update_success', 'Rôle mis à jour'));
+      onOpenChange(false);
+      queryClient.invalidateQueries({ queryKey: ['organization', 'roles'] });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || t('common.error', 'Erreur'));
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name) {
+      toast.error(t('organization.roles.error_name_required', 'Veuillez renseigner le nom du rôle'));
+      return;
+    }
+    updateMutation.mutate();
+  };
+
+  return (
+    <FormSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('organization.roles.edit_title', 'Modifier le rôle')}
+      onSubmit={handleSubmit}
+      isSubmitting={updateMutation.isPending}
+    >
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <Label htmlFor="edit-name">{t('organization.roles.name_label', 'Nom du rôle')}</Label>
+          <Input id="edit-name" value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <PermissionCheckboxList selected={permissions} onChange={setPermissions} />
+      </div>
+    </FormSheet>
+  );
+}
+
+function RoleActions({ role, onEdit }: { role: Role; onEdit: () => void }) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+
   const deleteMutation = useMutation({
     mutationFn: async () => {
       await api.delete(`/api/organization/roles/${role.id}`);
@@ -38,10 +98,10 @@ function RoleActions({ role }: { role: any }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => alert('Modification (à implémenter)')}>
+        <DropdownMenuItem onClick={onEdit}>
           {t('common.rename', 'Renommer')}
         </DropdownMenuItem>
-        <DropdownMenuItem 
+        <DropdownMenuItem
           onClick={() => {
             if (confirm(t('organization.roles.confirm_delete', `Êtes-vous sûr de vouloir supprimer le rôle {{name}} ?`, { name: role.name }))) {
               deleteMutation.mutate();
@@ -58,11 +118,12 @@ function RoleActions({ role }: { role: any }) {
 
 export function RoleList() {
   const { t } = useTranslation();
+  const [editingRole, setEditingRole] = useState<Role | null>(null);
   const { data: roles, isLoading } = useQuery({
     queryKey: ['organization', 'roles'],
     queryFn: async () => {
       const res = await api.get('/api/organization/roles');
-      return res.data;
+      return res.data as Role[];
     },
   });
 
@@ -72,7 +133,7 @@ export function RoleList() {
 
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {roles?.map((role: any) => (
+      {roles?.map((role: Role) => (
         <Card key={role.id}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <div className="space-y-1">
@@ -81,10 +142,10 @@ export function RoleList() {
                 {t('organization.roles.permissions_count', '{{count}} permissions accordées', { count: role.permissions?.length || 0 })}
               </CardDescription>
             </div>
-            <RoleActions role={role} />
+            <RoleActions role={role} onEdit={() => setEditingRole(role)} />
           </CardHeader>
           <CardContent>
-            <Button variant="link" className="px-0">
+            <Button variant="link" className="px-0" onClick={() => setEditingRole(role)}>
               {t('organization.roles.edit_permissions', 'Modifier les permissions')}
             </Button>
           </CardContent>
@@ -92,6 +153,13 @@ export function RoleList() {
       ))}
       {roles?.length === 0 && (
         <div className="text-muted-foreground">{t('organization.roles.no_roles', 'Aucun rôle trouvé.')}</div>
+      )}
+      {editingRole && (
+        <RoleEditSheet
+          role={editingRole}
+          open={!!editingRole}
+          onOpenChange={(open) => !open && setEditingRole(null)}
+        />
       )}
     </div>
   );

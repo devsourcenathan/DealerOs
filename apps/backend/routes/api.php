@@ -8,24 +8,32 @@ use App\Http\Controllers\Api\Organization\UserController;
 use App\Http\Controllers\Api\Organization\RoleController;
 use App\Http\Controllers\Api\Organization\SettingsController;
 use App\Http\Controllers\Api\Organization\ActivityLogController;
+use App\Http\Controllers\Api\Organization\TaxController;
+use App\Http\Controllers\Api\Organization\CurrencyController;
+use App\Http\Controllers\Api\Organization\PermissionController;
 
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/user', function (Request $request) {
         return new UserResource($request->user());
     });
 
-    // Media Routes for Jalon 2.4
-    Route::prefix('organization/media')->group(function () {
-        Route::post('presign', [\App\Http\Controllers\Api\V1\MediaController::class, 'presign']);
-        Route::post('confirm', [\App\Http\Controllers\Api\V1\MediaController::class, 'confirm']);
+    Route::prefix('v1')->group(function () {
+        // Media Routes for Jalon 2.4
+        Route::prefix('organization/media')->group(function () {
+            Route::post('presign', [\App\Http\Controllers\Api\V1\MediaController::class, 'presign']);
+            Route::post('confirm', [\App\Http\Controllers\Api\V1\MediaController::class, 'confirm']);
+        });
+
+        // Notifications Routes (Jalon 2.5)
+        Route::prefix('organization/notifications')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Api\V1\NotificationController::class, 'index']);
+            Route::patch('read-all', [\App\Http\Controllers\Api\V1\NotificationController::class, 'markAllAsRead']);
+            Route::patch('{id}/read', [\App\Http\Controllers\Api\V1\NotificationController::class, 'markAsRead']);
+        });
     });
 
-    // Notifications Routes (Jalon 2.5)
-    Route::prefix('organization/notifications')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Api\V1\NotificationController::class, 'index']);
-        Route::patch('read-all', [\App\Http\Controllers\Api\V1\NotificationController::class, 'markAllAsRead']);
-        Route::patch('{id}/read', [\App\Http\Controllers\Api\V1\NotificationController::class, 'markAsRead']);
-    });
+    // Self-service password update
+    Route::put('user/password', [\App\Http\Controllers\Auth\PasswordController::class, 'update']);
 
     // Activity Log Routes (Jalon 2.5)
 
@@ -35,7 +43,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
         
         Route::apiResource('users', UserController::class)->except(['show']);
         Route::apiResource('roles', RoleController::class)->except(['show']);
-        
+        Route::apiResource('taxes', TaxController::class)->except(['show']);
+        Route::get('currencies', [CurrencyController::class, 'index']);
+        Route::get('permissions', [PermissionController::class, 'index']);
+
         Route::get('activity-logs', [ActivityLogController::class, 'index']);
     });
 

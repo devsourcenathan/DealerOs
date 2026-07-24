@@ -6,12 +6,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { FormSheet } from '@/components/shared/FormSheet';
+import { PermissionCheckboxList } from '@/features/organization/components/PermissionCheckboxList';
 import { toast } from 'sonner';
 
 export function RoleForm() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({ name: '' });
+  const [permissions, setPermissions] = useState<string[]>([]);
   const queryClient = useQueryClient();
 
   const addMutation = useMutation({
@@ -23,6 +25,7 @@ export function RoleForm() {
       toast.success(t('organization.roles.create_success', 'Rôle créé avec succès'));
       setOpen(false);
       setFormData({ name: '' });
+      setPermissions([]);
       queryClient.invalidateQueries({ queryKey: ['organization', 'roles'] });
     },
     onError: (error: any) => {
@@ -36,7 +39,7 @@ export function RoleForm() {
       toast.error(t('organization.roles.error_name_required', 'Veuillez renseigner le nom du rôle'));
       return;
     }
-    addMutation.mutate(formData);
+    addMutation.mutate({ ...formData, permissions });
   };
 
   return (
@@ -57,6 +60,7 @@ export function RoleForm() {
           onChange={(e) => setFormData({ name: e.target.value })}
         />
       </div>
+      <PermissionCheckboxList selected={permissions} onChange={setPermissions} />
     </FormSheet>
   );
 }

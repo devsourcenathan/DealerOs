@@ -41,7 +41,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { useState } from 'react';
 import { AppRoutes } from '@/config/routes';
 
 function AuthenticatedLayout() {
