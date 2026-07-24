@@ -24,6 +24,17 @@ use App\Http\Controllers\Api\Organization\DashboardController;
 use App\Http\Controllers\Api\Organization\ApiKeyController;
 use App\Http\Controllers\Api\Public\PublicProductController;
 use App\Http\Controllers\Api\Organization\SocialPublishController;
+use App\Http\Controllers\Api\Organization\ClientController;
+use App\Http\Controllers\Api\Organization\OrderController;
+use App\Http\Controllers\Api\Organization\PaymentController;
+use App\Http\Controllers\Api\Organization\InvoiceController;
+use App\Http\Controllers\Api\Organization\ExpenseController;
+use App\Http\Controllers\Api\Organization\ReportController;
+use App\Http\Controllers\Api\Organization\SubscriptionController;
+use App\Http\Controllers\Api\Admin\PlanController;
+use App\Http\Controllers\Api\Admin\SubscriptionController as AdminSubscriptionController;
+use App\Http\Controllers\Api\Admin\SubscriptionPaymentController;
+use App\Http\Controllers\Api\Organization\ExtensionController;
 
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/user', function (Request $request) {
@@ -91,11 +102,35 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('api-keys', [ApiKeyController::class, 'index']);
         Route::post('api-keys', [ApiKeyController::class, 'store']);
         Route::delete('api-keys/{apiKey}', [ApiKeyController::class, 'destroy']);
+
+        Route::apiResource('clients', ClientController::class);
+
+        Route::apiResource('orders', OrderController::class)->except(['destroy']);
+        Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus']);
+        Route::post('orders/{order}/payments', [PaymentController::class, 'store']);
+        Route::delete('orders/{order}/payments/{payment}', [PaymentController::class, 'destroy']);
+
+        Route::get('invoices', [InvoiceController::class, 'index']);
+
+        Route::apiResource('expenses', ExpenseController::class)->except(['show']);
+
+        Route::get('reports', [ReportController::class, 'index']);
+
+        Route::get('subscription', [SubscriptionController::class, 'show']);
+
+        Route::get('extensions', [ExtensionController::class, 'index']);
+        Route::put('extensions/{extension}', [ExtensionController::class, 'update']);
     });
 
     // Global Admin Routes
     Route::prefix('admin')->group(function () {
         Route::apiResource('storage-providers', \App\Http\Controllers\Api\Admin\StorageProviderController::class)->except(['show']);
+
+        Route::apiResource('plans', PlanController::class)->except(['show']);
+
+        Route::get('subscriptions', [AdminSubscriptionController::class, 'index']);
+        Route::put('subscriptions/{organization}', [AdminSubscriptionController::class, 'update']);
+        Route::post('subscriptions/{subscription}/payments', [SubscriptionPaymentController::class, 'store']);
     });
 });
 

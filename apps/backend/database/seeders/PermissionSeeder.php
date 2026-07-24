@@ -26,6 +26,13 @@ class PermissionSeeder extends Seeder
         'catalog.social.publish',
         'organization.api_keys.manage',
         'dashboard.view',
+        'clients.view',
+        'clients.manage',
+        'orders.view',
+        'orders.manage',
+        'expenses.view',
+        'expenses.manage',
+        'reports.view',
     ];
 
     public function run(): void

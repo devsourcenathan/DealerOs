@@ -14,6 +14,7 @@ export const Route = createFileRoute('/_authenticated')({
 });
 
 import { Link, useLocation } from '@tanstack/react-router';
+import { useOrders } from '@/features/orders/api/orders';
 import { 
   LayoutDashboard, 
   Truck, 
@@ -29,6 +30,8 @@ import {
   Search,
   User,
   Globe,
+  Wallet,
+  BarChart3,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -47,6 +50,8 @@ function AuthenticatedLayout() {
   const { logout, user } = Route.useRouteContext().auth;
   const { t, i18n } = useTranslation();
   const location = useLocation();
+  const { data: orders } = useOrders();
+  const pendingOrdersCount = orders?.filter((order) => order.status === 'pending').length ?? 0;
 
   const roleName = user?.roles?.[0]?.name || 'owner';
   const isSystemAdmin = roleName === 'owner' || roleName === 'admin';
@@ -99,11 +104,28 @@ function AuthenticatedLayout() {
                   <Receipt className="w-[18px] h-[18px] mr-3" />
                   {t('navigation.links.orders')}
                 </div>
-                <span className="bg-primary/10 text-primary text-[10px] font-bold px-1.5 py-0.5 rounded-full">6</span>
+                {pendingOrdersCount > 0 && (
+                  <span className="bg-primary/10 text-primary text-[10px] font-bold px-1.5 py-0.5 rounded-full">{pendingOrdersCount}</span>
+                )}
               </Link>
               <Link to={AppRoutes.PUBLICATIONS} className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
                 <Sparkles className="w-[18px] h-[18px] mr-3" />
                 {t('navigation.links.publications')}
+              </Link>
+            </div>
+
+            {/* Finance */}
+            <div className="space-y-1">
+              <div className="px-3 mb-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                {t('navigation.sections.finance')}
+              </div>
+              <Link to={AppRoutes.EXPENSES} className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+                <Wallet className="w-[18px] h-[18px] mr-3" />
+                {t('navigation.links.expenses')}
+              </Link>
+              <Link to={AppRoutes.REPORTS} className="flex items-center px-3 py-2 text-[13px] font-medium rounded-md transition-colors [&.active]:bg-primary/10 [&.active]:text-primary hover:bg-muted">
+                <BarChart3 className="w-[18px] h-[18px] mr-3" />
+                {t('navigation.links.reports')}
               </Link>
             </div>
 

@@ -56,6 +56,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Shop Subdomain Base
+    |--------------------------------------------------------------------------
+    |
+    | Base domain used to build each organization's branded shop subdomain
+    | ({slug}.{shop_domain}), in addition to the existing /shop/{slug} path.
+    | Defaults to a local-only domain so it never resolves publicly by accident.
+    |
+    */
+
+    'shop_domain' => env('SHOP_DOMAIN', 'dealeros.local'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

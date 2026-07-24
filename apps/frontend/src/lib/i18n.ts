@@ -105,6 +105,7 @@ const resources = {
           overview: 'Aperçu',
           activity: 'Activité',
           system: 'Système',
+          finance: 'Finance',
         },
         links: {
           dashboard: 'Tableau de bord',
@@ -113,6 +114,8 @@ const resources = {
           clients: 'Clients',
           orders: 'Commandes',
           publications: 'Publications',
+          expenses: 'Dépenses',
+          reports: 'Rapports',
           settings: 'Paramètres',
           team: 'Équipe',
           roles: 'Rôles & Permissions',
@@ -234,6 +237,7 @@ const resources = {
           overview: 'Overview',
           activity: 'Activity',
           system: 'System',
+          finance: 'Finance',
         },
         links: {
           dashboard: 'Dashboard',
@@ -242,6 +246,8 @@ const resources = {
           clients: 'Clients',
           orders: 'Orders',
           publications: 'Publications',
+          expenses: 'Expenses',
+          reports: 'Reports',
           settings: 'Settings',
           team: 'Team',
           roles: 'Roles & Permissions',

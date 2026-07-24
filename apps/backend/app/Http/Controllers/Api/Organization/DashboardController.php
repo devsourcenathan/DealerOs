@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\Organization;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductSupplier;
 use App\Models\Supplier;
@@ -58,6 +60,16 @@ class DashboardController extends Controller
                 'product_count' => $row->product_count,
             ]);
 
+        $recentOrders = Order::where('organization_id', $organizationId)
+            ->with('client:id,name')
+            ->latest('ordered_at')
+            ->take(5)
+            ->get(['id', 'client_id', 'order_number', 'status', 'total_minor', 'currency_code', 'ordered_at']);
+
+        $revenueMinor30d = (int) Payment::whereHas('order', fn ($q) => $q->where('organization_id', $organizationId))
+            ->where('paid_at', '>=', now()->subDays(30))
+            ->sum('amount_minor');
+
         return response()->json([
             'totals' => [
                 'products' => Product::where('organization_id', $organizationId)->count(),
@@ -71,6 +83,8 @@ class DashboardController extends Controller
             'top_margin_products' => $topMarginProducts,
             'price_evolution' => $this->computePriceEvolution($organizationId),
             'top_suppliers_by_product_count' => $topSuppliers,
+            'revenue_minor_30d' => $revenueMinor30d,
+            'recent_orders' => $recentOrders,
         ]);
     }
 

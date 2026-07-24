@@ -17,6 +17,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(CurrencySeeder::class);
         $this->call(PermissionSeeder::class);
+        $this->call(PlanSeeder::class);
+        $this->call(ExtensionSeeder::class);
 
         // User::factory(10)->create();
 

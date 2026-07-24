@@ -13,8 +13,18 @@ use Spatie\Sitemap\Tags\Url;
 
 class ShopController extends Controller
 {
+    private function attachLogoUrl(Organization $organization): Organization
+    {
+        $logo = $organization->media()->where('collection_name', 'logo')->first();
+        $organization->logo_url = $logo ? PublicMediaUrlResolver::resolve($logo) : null;
+
+        return $organization;
+    }
+
     public function index(Request $request, Organization $organization)
     {
+        $this->attachLogoUrl($organization);
+
         $query = Product::where('organization_id', $organization->id)->where('status', 'active');
 
         if ($request->filled('q')) {
@@ -52,6 +62,8 @@ class ShopController extends Controller
         if ($product->organization_id !== $organization->id || $product->status !== 'active') {
             abort(404);
         }
+
+        $this->attachLogoUrl($organization);
 
         $product->load(['media', 'category', 'currency']);
         $photoUrls = $product->media->map(fn ($media) => PublicMediaUrlResolver::resolve($media))->filter()->values();

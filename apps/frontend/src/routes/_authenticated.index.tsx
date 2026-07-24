@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,16 @@ import { useCurrencies } from '@/hooks/useCurrencies';
 import { useOrganizationSlug } from '@/hooks/useOrganizationCurrency';
 import { formatMoney } from '@/lib/money';
 import api from '@/lib/api';
+import { AppRoutes } from '@/config/routes';
+
+const ORDER_STATUS_STYLES: Record<string, string> = {
+  pending: 'bg-amber-100 text-amber-800',
+  confirmed: 'bg-blue-100 text-blue-800',
+  preparing: 'bg-indigo-100 text-indigo-800',
+  shipped: 'bg-purple-100 text-purple-800',
+  delivered: 'bg-green-100 text-green-800',
+  cancelled: 'bg-red-100 text-red-800',
+};
 
 export const Route = createFileRoute('/_authenticated/')({
   component: Dashboard,
@@ -50,6 +60,10 @@ function Dashboard() {
 
   const kpis = [
     {
+      label: t('dashboard.kpi.revenue_30d', 'Chiffre d\'affaires (30j)'),
+      value: formatMoney(data.revenue_minor_30d, decimalPlaces, symbol),
+    },
+    {
       label: t('dashboard.kpi.catalog_value', 'Valeur du catalogue'),
       value: formatMoney(data.total_catalog_value_minor, decimalPlaces, symbol),
     },
@@ -86,7 +100,7 @@ function Dashboard() {
       </div>
 
       {/* KPIs */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         {kpis.map((kpi, i) => (
           <Card key={i}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -156,15 +170,37 @@ function Dashboard() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-7">
-        {/* Commandes — pas encore de module Commandes (Phase 4) */}
+        {/* Commandes récentes */}
         <Card className="md:col-span-4">
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-lg font-bold">{t('dashboard.recent_orders_title', 'Commandes récentes')}</CardTitle>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to={AppRoutes.ORDERS}>{t('dashboard.view_all', 'Voir tout')}</Link>
+            </Button>
           </CardHeader>
-          <CardContent className="flex h-40 items-center justify-center">
-            <p className="text-sm text-muted-foreground">
-              {t('dashboard.recent_orders_coming_soon', 'Bientôt disponible — Phase 4 (Commandes)')}
-            </p>
+          <CardContent>
+            {data.recent_orders.length === 0 ? (
+              <div className="flex h-32 items-center justify-center">
+                <p className="text-sm text-muted-foreground">
+                  {t('dashboard.no_recent_orders', 'Aucune commande pour le moment.')}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {data.recent_orders.map((order) => (
+                  <div key={order.id} className="flex items-center justify-between text-sm">
+                    <div>
+                      <div className="font-medium">{order.order_number}</div>
+                      <div className="text-muted-foreground text-xs">{order.client?.name}</div>
+                    </div>
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${ORDER_STATUS_STYLES[order.status] || ''}`}>
+                      {t(`orders.status.${order.status}`, order.status)}
+                    </span>
+                    <div className="font-medium">{formatMoney(order.total_minor, decimalPlaces, symbol)}</div>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
 

@@ -24,6 +24,17 @@ export interface DashboardTopSupplier {
   product_count: number;
 }
 
+export interface DashboardRecentOrder {
+  id: number;
+  client_id: number;
+  client?: { id: number; name: string };
+  order_number: string;
+  status: string;
+  total_minor: number;
+  currency_code: string;
+  ordered_at: string;
+}
+
 export interface DashboardData {
   totals: DashboardTotals;
   currency_code: string | null;
@@ -32,6 +43,8 @@ export interface DashboardData {
   top_margin_products: DashboardTopMarginProduct[];
   price_evolution: DashboardPriceEvolutionPoint[];
   top_suppliers_by_product_count: DashboardTopSupplier[];
+  revenue_minor_30d: number;
+  recent_orders: DashboardRecentOrder[];
 }
 
 export function useDashboard() {

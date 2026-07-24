@@ -7,7 +7,9 @@ export const AppRoutes = {
   CLIENTS: '/clients',
   ORDERS: '/orders',
   PUBLICATIONS: '/publications',
-  
+  EXPENSES: '/expenses',
+  REPORTS: '/reports',
+
   // Organization
   ORG_SETTINGS: '/organization/settings',
   ORG_TEAM: '/organization/team',
@@ -17,6 +19,8 @@ export const AppRoutes = {
   // Admin (Super-Admin)
   ADMIN_DASHBOARD: '/admin',
   ADMIN_STORAGE: '/admin/storage',
+  ADMIN_PLANS: '/admin/plans',
+  ADMIN_SUBSCRIPTIONS: '/admin/subscriptions',
 } as const;
 
 export type AppRoute = typeof AppRoutes[keyof typeof AppRoutes];

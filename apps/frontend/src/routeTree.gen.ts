@@ -16,11 +16,15 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated.index'
 import { Route as AuthenticatedCatalogRouteImport } from './routes/_authenticated/catalog'
 import { Route as AuthenticatedClientsRouteImport } from './routes/_authenticated/clients'
+import { Route as AuthenticatedExpensesRouteImport } from './routes/_authenticated/expenses'
 import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
 import { Route as AuthenticatedPublicationsRouteImport } from './routes/_authenticated/publications'
+import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authenticated/suppliers'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminPlansRouteImport } from './routes/admin/plans'
 import { Route as AdminStorageRouteImport } from './routes/admin/storage'
+import { Route as AdminSubscriptionsRouteImport } from './routes/admin/subscriptions'
 import { Route as AuthenticatedOrganizationActivityRouteImport } from './routes/_authenticated/organization/activity'
 import { Route as AuthenticatedOrganizationRolesRouteImport } from './routes/_authenticated/organization/roles'
 import { Route as AuthenticatedOrganizationSettingsRouteImport } from './routes/_authenticated/organization/settings'
@@ -60,6 +64,11 @@ const AuthenticatedClientsRoute = AuthenticatedClientsRouteImport.update({
   path: '/clients',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedExpensesRoute = AuthenticatedExpensesRouteImport.update({
+  id: '/expenses',
+  path: '/expenses',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedOrdersRoute = AuthenticatedOrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
@@ -71,6 +80,11 @@ const AuthenticatedPublicationsRoute =
     path: '/publications',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedSuppliersRoute = AuthenticatedSuppliersRouteImport.update({
   id: '/suppliers',
   path: '/suppliers',
@@ -81,9 +95,19 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminPlansRoute = AdminPlansRouteImport.update({
+  id: '/plans',
+  path: '/plans',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminStorageRoute = AdminStorageRouteImport.update({
   id: '/storage',
   path: '/storage',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSubscriptionsRoute = AdminSubscriptionsRouteImport.update({
+  id: '/subscriptions',
+  path: '/subscriptions',
   getParentRoute: () => AdminRoute,
 } as any)
 const AuthenticatedOrganizationActivityRoute =
@@ -118,10 +142,14 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/catalog': typeof AuthenticatedCatalogRoute
   '/clients': typeof AuthenticatedClientsRoute
+  '/expenses': typeof AuthenticatedExpensesRoute
   '/orders': typeof AuthenticatedOrdersRoute
   '/publications': typeof AuthenticatedPublicationsRoute
+  '/reports': typeof AuthenticatedReportsRoute
   '/suppliers': typeof AuthenticatedSuppliersRoute
+  '/admin/plans': typeof AdminPlansRoute
   '/admin/storage': typeof AdminStorageRoute
+  '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/admin/': typeof AdminIndexRoute
   '/organization/activity': typeof AuthenticatedOrganizationActivityRoute
   '/organization/roles': typeof AuthenticatedOrganizationRolesRoute
@@ -133,10 +161,14 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/catalog': typeof AuthenticatedCatalogRoute
   '/clients': typeof AuthenticatedClientsRoute
+  '/expenses': typeof AuthenticatedExpensesRoute
   '/orders': typeof AuthenticatedOrdersRoute
   '/publications': typeof AuthenticatedPublicationsRoute
+  '/reports': typeof AuthenticatedReportsRoute
   '/suppliers': typeof AuthenticatedSuppliersRoute
+  '/admin/plans': typeof AdminPlansRoute
   '/admin/storage': typeof AdminStorageRoute
+  '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/': typeof AuthenticatedIndexRoute
   '/admin': typeof AdminIndexRoute
   '/organization/activity': typeof AuthenticatedOrganizationActivityRoute
@@ -152,10 +184,14 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/_authenticated/catalog': typeof AuthenticatedCatalogRoute
   '/_authenticated/clients': typeof AuthenticatedClientsRoute
+  '/_authenticated/expenses': typeof AuthenticatedExpensesRoute
   '/_authenticated/orders': typeof AuthenticatedOrdersRoute
   '/_authenticated/publications': typeof AuthenticatedPublicationsRoute
+  '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRoute
+  '/admin/plans': typeof AdminPlansRoute
   '/admin/storage': typeof AdminStorageRoute
+  '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/_authenticated/organization/activity': typeof AuthenticatedOrganizationActivityRoute
@@ -172,10 +208,14 @@ export interface FileRouteTypes {
     | '/register'
     | '/catalog'
     | '/clients'
+    | '/expenses'
     | '/orders'
     | '/publications'
+    | '/reports'
     | '/suppliers'
+    | '/admin/plans'
     | '/admin/storage'
+    | '/admin/subscriptions'
     | '/admin/'
     | '/organization/activity'
     | '/organization/roles'
@@ -187,10 +227,14 @@ export interface FileRouteTypes {
     | '/register'
     | '/catalog'
     | '/clients'
+    | '/expenses'
     | '/orders'
     | '/publications'
+    | '/reports'
     | '/suppliers'
+    | '/admin/plans'
     | '/admin/storage'
+    | '/admin/subscriptions'
     | '/'
     | '/admin'
     | '/organization/activity'
@@ -205,10 +249,14 @@ export interface FileRouteTypes {
     | '/register'
     | '/_authenticated/catalog'
     | '/_authenticated/clients'
+    | '/_authenticated/expenses'
     | '/_authenticated/orders'
     | '/_authenticated/publications'
+    | '/_authenticated/reports'
     | '/_authenticated/suppliers'
+    | '/admin/plans'
     | '/admin/storage'
+    | '/admin/subscriptions'
     | '/_authenticated/'
     | '/admin/'
     | '/_authenticated/organization/activity'
@@ -275,6 +323,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClientsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/expenses': {
+      id: '/_authenticated/expenses'
+      path: '/expenses'
+      fullPath: '/expenses'
+      preLoaderRoute: typeof AuthenticatedExpensesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/orders': {
       id: '/_authenticated/orders'
       path: '/orders'
@@ -287,6 +342,13 @@ declare module '@tanstack/react-router' {
       path: '/publications'
       fullPath: '/publications'
       preLoaderRoute: typeof AuthenticatedPublicationsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/reports': {
+      id: '/_authenticated/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AuthenticatedReportsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/suppliers': {
@@ -303,11 +365,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/plans': {
+      id: '/admin/plans'
+      path: '/plans'
+      fullPath: '/admin/plans'
+      preLoaderRoute: typeof AdminPlansRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/storage': {
       id: '/admin/storage'
       path: '/storage'
       fullPath: '/admin/storage'
       preLoaderRoute: typeof AdminStorageRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/subscriptions': {
+      id: '/admin/subscriptions'
+      path: '/subscriptions'
+      fullPath: '/admin/subscriptions'
+      preLoaderRoute: typeof AdminSubscriptionsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/_authenticated/organization/activity': {
@@ -344,8 +420,10 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteChildren {
   AuthenticatedCatalogRoute: typeof AuthenticatedCatalogRoute
   AuthenticatedClientsRoute: typeof AuthenticatedClientsRoute
+  AuthenticatedExpensesRoute: typeof AuthenticatedExpensesRoute
   AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRoute
   AuthenticatedPublicationsRoute: typeof AuthenticatedPublicationsRoute
+  AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedOrganizationActivityRoute: typeof AuthenticatedOrganizationActivityRoute
@@ -357,8 +435,10 @@ interface AuthenticatedRouteChildren {
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedCatalogRoute: AuthenticatedCatalogRoute,
   AuthenticatedClientsRoute: AuthenticatedClientsRoute,
+  AuthenticatedExpensesRoute: AuthenticatedExpensesRoute,
   AuthenticatedOrdersRoute: AuthenticatedOrdersRoute,
   AuthenticatedPublicationsRoute: AuthenticatedPublicationsRoute,
+  AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedOrganizationActivityRoute:
@@ -374,12 +454,16 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 )
 
 interface AdminRouteChildren {
+  AdminPlansRoute: typeof AdminPlansRoute
   AdminStorageRoute: typeof AdminStorageRoute
+  AdminSubscriptionsRoute: typeof AdminSubscriptionsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminPlansRoute: AdminPlansRoute,
   AdminStorageRoute: AdminStorageRoute,
+  AdminSubscriptionsRoute: AdminSubscriptionsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 

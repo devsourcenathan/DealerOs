@@ -37,6 +37,9 @@ interface Organization {
   currency_id: number | null;
   currency: Currency | null;
   taxes: Tax[];
+  logo_url: string | null;
+  primary_color: string | null;
+  shop_domain: string;
 }
 
 export function OrganizationSettings() {
@@ -60,11 +63,13 @@ export function OrganizationSettings() {
 
   const [name, setName] = useState('');
   const [currencyId, setCurrencyId] = useState<string>('');
+  const [primaryColor, setPrimaryColor] = useState('#5b6f52');
 
   useEffect(() => {
     if (organization) {
       setName(organization.name);
       setCurrencyId(organization.currency_id ? String(organization.currency_id) : '');
+      setPrimaryColor(organization.primary_color || '#5b6f52');
     }
   }, [organization]);
 
@@ -73,6 +78,7 @@ export function OrganizationSettings() {
       const res = await api.put('/api/organization/settings', {
         name,
         currency_id: currencyId || null,
+        primary_color: primaryColor,
       });
       return res.data;
     },
@@ -140,17 +146,38 @@ export function OrganizationSettings() {
               <Label htmlFor="orgName">{t('organization.settings.name_label', "Nom de l'entreprise")}</Label>
               <Input id="orgName" value={name} onChange={(e) => setName(e.target.value)} />
               {organization?.slug && (
-                <p className="text-xs text-muted-foreground">
-                  {t('organization.settings.shop_url_label', 'URL de la boutique')}: {api.defaults.baseURL}/shop/{organization.slug}
-                </p>
+                <div className="text-xs text-muted-foreground space-y-0.5">
+                  <p>{t('organization.settings.shop_url_label', 'URL de la boutique')}: {api.defaults.baseURL}/shop/{organization.slug}</p>
+                  {organization.shop_domain && (
+                    <p>{t('organization.settings.shop_subdomain_label', 'Sous-domaine')}: {organization.slug}.{organization.shop_domain}</p>
+                  )}
+                </div>
               )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="orgLogo">{t('organization.settings.logo_label', 'Logo')}</Label>
-              <Input id="orgLogo" type="file" accept="image/*" onChange={handleLogoChange} disabled={isUploading} />
+              <div className="flex items-center gap-3">
+                {organization?.logo_url && (
+                  <img src={organization.logo_url} alt="" className="h-12 w-12 rounded object-contain border border-input" />
+                )}
+                <Input id="orgLogo" type="file" accept="image/*" onChange={handleLogoChange} disabled={isUploading} />
+              </div>
               {isUploading && (
                 <p className="text-sm text-muted-foreground">{t('common.uploading', 'Envoi en cours...')}</p>
               )}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="orgColor">{t('organization.settings.primary_color_label', 'Couleur principale')}</Label>
+              <div className="flex items-center gap-3">
+                <input
+                  id="orgColor"
+                  type="color"
+                  className="h-9 w-14 rounded border border-input cursor-pointer"
+                  value={primaryColor}
+                  onChange={(e) => setPrimaryColor(e.target.value)}
+                />
+                <span className="text-sm text-muted-foreground font-mono">{primaryColor}</span>
+              </div>
             </div>
             <Button type="submit" disabled={saveMutation.isPending}>
               {saveMutation.isPending ? t('common.submitting', 'En cours...') : t('common.save', 'Enregistrer')}
@@ -191,7 +218,149 @@ export function OrganizationSettings() {
       <TaxesCard />
 
       <ApiKeysCard />
+
+      <SubscriptionCard />
+
+      <ExtensionsCard />
     </div>
+  );
+}
+
+interface ExtensionItem {
+  id: number;
+  key: string;
+  name: string;
+  description: string | null;
+  category: string | null;
+  enabled: boolean;
+}
+
+function ExtensionsCard() {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const { data: extensions, isLoading } = useQuery({
+    queryKey: ['organization', 'extensions'],
+    queryFn: async () => {
+      const res = await api.get<ExtensionItem[]>('/api/organization/extensions');
+      return res.data;
+    },
+  });
+
+  const toggleMutation = useMutation({
+    mutationFn: async ({ id, enabled }: { id: number; enabled: boolean }) => {
+      const res = await api.put(`/api/organization/extensions/${id}`, { enabled });
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['organization', 'extensions'] });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || t('common.error', 'Erreur'));
+    },
+  });
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('organization.settings.extensions_title', 'Extensions')}</CardTitle>
+        <CardDescription>
+          {t('organization.settings.extensions_description', 'Activez les fonctionnalités additionnelles pour votre organisation.')}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {isLoading ? (
+          <div>{t('common.loading', 'Chargement...')}</div>
+        ) : (
+          extensions?.map((extension) => (
+            <div key={extension.id} className="flex items-center justify-between rounded-md border border-input px-3 py-2.5">
+              <div>
+                <p className="text-sm font-medium">{extension.name}</p>
+                {extension.description && (
+                  <p className="text-xs text-muted-foreground">{extension.description}</p>
+                )}
+              </div>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                  checked={extension.enabled}
+                  onChange={(e) => toggleMutation.mutate({ id: extension.id, enabled: e.target.checked })}
+                  disabled={toggleMutation.isPending}
+                />
+              </label>
+            </div>
+          ))
+        )}
+        {extensions?.length === 0 && (
+          <p className="text-sm text-muted-foreground">
+            {t('organization.settings.no_extensions', 'Aucune extension disponible pour le moment.')}
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+interface SubscriptionResponse {
+  subscription: {
+    id: number;
+    status: 'trialing' | 'active' | 'past_due' | 'cancelled';
+    starts_at: string;
+    ends_at: string | null;
+    plan: {
+      id: number;
+      name: string;
+      price_minor: number;
+      currency_code: string;
+      billing_period: 'monthly' | 'yearly';
+      max_products: number | null;
+      max_users: number | null;
+    };
+  } | null;
+}
+
+const SUBSCRIPTION_STATUS_LABELS: Record<string, string> = {
+  trialing: 'Essai',
+  active: 'Actif',
+  past_due: 'Impayé',
+  cancelled: 'Annulé',
+};
+
+function SubscriptionCard() {
+  const { t } = useTranslation();
+  const { data, isLoading } = useQuery({
+    queryKey: ['organization', 'subscription'],
+    queryFn: async () => {
+      const res = await api.get<SubscriptionResponse>('/api/organization/subscription');
+      return res.data;
+    },
+  });
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('organization.settings.subscription_title', 'Mon abonnement')}</CardTitle>
+        <CardDescription>
+          {t('organization.settings.subscription_description', "Le plan actuellement associé à votre organisation.")}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {isLoading ? (
+          <div>{t('common.loading', 'Chargement...')}</div>
+        ) : data?.subscription ? (
+          <div className="space-y-1 text-sm">
+            <div className="flex justify-between"><span className="text-muted-foreground">Plan</span><span className="font-medium">{data.subscription.plan.name}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Statut</span><span className="font-medium">{SUBSCRIPTION_STATUS_LABELS[data.subscription.status]}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Produits max</span><span className="font-medium">{data.subscription.plan.max_products ?? 'Illimité'}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Utilisateurs max</span><span className="font-medium">{data.subscription.plan.max_users ?? 'Illimité'}</span></div>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {t('organization.settings.no_subscription', "Aucun abonnement actif — contactez l'équipe DealerOS.")}
+          </p>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

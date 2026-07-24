@@ -18,7 +18,7 @@
     <link rel="alternate" type="application/rss+xml" title="Sitemap" href="{{ route('shop.sitemap', $organization) }}">
 
     <style>
-        :root { color-scheme: light; }
+        :root { color-scheme: light; --brand-color: {{ $organization->primary_color ?? '#5b6f52' }}; }
         * { box-sizing: border-box; }
         body {
             margin: 0;
@@ -35,7 +35,16 @@
             font-size: 1.25rem;
             font-weight: 700;
             text-decoration: none;
-            color: #1a1a1a;
+            color: var(--brand-color);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        header.shop-header a.brand img.logo {
+            height: 32px;
+            width: 32px;
+            object-fit: contain;
+            border-radius: 6px;
         }
         main { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
         footer { text-align: center; padding: 2rem; color: #8a8a80; font-size: 0.85rem; }
@@ -64,7 +73,7 @@
         }
         .product-card .info { padding: 0.85rem; }
         .product-card .name { font-weight: 600; font-size: 0.95rem; margin: 0 0 0.35rem; }
-        .product-card .price { color: #5b6f52; font-weight: 700; }
+        .product-card .price { color: var(--brand-color); font-weight: 700; }
         .filters { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
         .filters input, .filters select {
             padding: 0.5rem 0.75rem;
@@ -86,7 +95,12 @@
 </head>
 <body>
     <header class="shop-header">
-        <a class="brand" href="{{ route('shop.index', $organization) }}">{{ $organization->name }}</a>
+        <a class="brand" href="{{ route('shop.index', $organization) }}">
+            @if ($organization->logo_url)
+                <img class="logo" src="{{ $organization->logo_url }}" alt="">
+            @endif
+            {{ $organization->name }}
+        </a>
     </header>
 
     <main>

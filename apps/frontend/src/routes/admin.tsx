@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, Link } from '@tanstack/react-router';
 import { useAuth } from '@/features/auth/api/useAuth';
 import { Button } from '@/components/ui/button';
-import { LayoutDashboard, Database, LogOut } from 'lucide-react';
+import { LayoutDashboard, Database, LogOut, Layers, CreditCard } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppRoutes } from '@/config/routes';
 
@@ -57,6 +57,20 @@ function AdminLayout() {
           >
             <Database className="h-4 w-4" />
             {t('navigation.links.storage_providers')}
+          </Link>
+          <Link
+            to={AppRoutes.ADMIN_PLANS}
+            className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-white/10 transition-colors [&.active]:bg-white/10 [&.active]:text-primary"
+          >
+            <Layers className="h-4 w-4" />
+            Plans
+          </Link>
+          <Link
+            to={AppRoutes.ADMIN_SUBSCRIPTIONS}
+            className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-white/10 transition-colors [&.active]:bg-white/10 [&.active]:text-primary"
+          >
+            <CreditCard className="h-4 w-4" />
+            Abonnements
           </Link>
         </nav>
         <div className="p-4 border-t border-white/10">
