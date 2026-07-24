@@ -8,16 +8,27 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Sluggable\HasSlug;
+use Spatie\Sluggable\SlugOptions;
 
 class Organization extends Model
 {
-    use HasFactory, LogsActivity;
+    use HasFactory, LogsActivity, HasSlug;
 
     protected $fillable = [
         'name',
+        'slug',
         'currency_id',
         'logo_path',
     ];
+
+    public function getSlugOptions(): SlugOptions
+    {
+        return SlugOptions::create()
+            ->generateSlugsFrom('name')
+            ->saveSlugsTo('slug')
+            ->doNotGenerateSlugsOnUpdate();
+    }
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -40,5 +51,10 @@ class Organization extends Model
     public function taxes(): HasMany
     {
         return $this->hasMany(Tax::class);
+    }
+
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
     }
 }

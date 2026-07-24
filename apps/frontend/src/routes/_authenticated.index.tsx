@@ -1,9 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { useDashboard } from '@/features/dashboard/api/dashboard';
 import { useCurrencies } from '@/hooks/useCurrencies';
+import { useOrganizationSlug } from '@/hooks/useOrganizationCurrency';
 import { formatMoney } from '@/lib/money';
+import api from '@/lib/api';
 
 export const Route = createFileRoute('/_authenticated/')({
   component: Dashboard,
@@ -29,6 +32,7 @@ function Dashboard() {
   const { t } = useTranslation();
   const { data, isLoading } = useDashboard();
   const { data: currencies } = useCurrencies();
+  const organizationSlug = useOrganizationSlug();
 
   if (isLoading || !data) {
     return <div>{t('common.loading', 'Chargement...')}</div>;
@@ -65,11 +69,20 @@ function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight">{t('dashboard.title', 'Tableau de bord')}</h2>
-        <p className="text-muted-foreground">
-          {t('dashboard.description', 'Aperçu de votre catalogue et de vos fournisseurs.')}
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">{t('dashboard.title', 'Tableau de bord')}</h2>
+          <p className="text-muted-foreground">
+            {t('dashboard.description', 'Aperçu de votre catalogue et de vos fournisseurs.')}
+          </p>
+        </div>
+        {organizationSlug && (
+          <Button variant="outline" asChild>
+            <a href={`${api.defaults.baseURL}/shop/${organizationSlug}`} target="_blank" rel="noopener noreferrer">
+              {t('dashboard.view_shop_button', 'Voir ma boutique')}
+            </a>
+          </Button>
+        )}
       </div>
 
       {/* KPIs */}

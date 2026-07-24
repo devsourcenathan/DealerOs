@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
+            'public.api.key' => \App\Http\Middleware\AuthenticatePublicApiKey::class,
         ]);
 
         $middleware->web(append: [

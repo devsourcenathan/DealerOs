@@ -23,6 +23,8 @@ class PermissionSeeder extends Seeder
         'catalog.suppliers.manage',
         'catalog.duplicates.view',
         'catalog.ai.use',
+        'catalog.social.publish',
+        'organization.api_keys.manage',
         'dashboard.view',
     ];
 

@@ -13,10 +13,12 @@ use Spatie\Activitylog\Contracts\Activity;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Spatie\Sluggable\HasSlug;
+use Spatie\Sluggable\SlugOptions;
 
 class Product extends Model
 {
-    use HasFactory, LogsActivity, SoftDeletes;
+    use HasFactory, LogsActivity, SoftDeletes, HasSlug;
 
     public const STATUSES = ['draft', 'active', 'archived'];
 
@@ -27,6 +29,7 @@ class Product extends Model
         'description',
         'brand',
         'sku',
+        'slug',
         'status',
         'purchase_price_minor',
         'recommended_price_minor',
@@ -54,6 +57,15 @@ class Product extends Model
      * Not persisted; only tapped into the activity log entry (CODE_QUALITY_STANDARDS.md §5.3.4).
      */
     public ?string $priceChangeReason = null;
+
+    public function getSlugOptions(): SlugOptions
+    {
+        return SlugOptions::create()
+            ->generateSlugsFrom('name')
+            ->saveSlugsTo('slug')
+            ->doNotGenerateSlugsOnUpdate()
+            ->extraScope(fn ($builder) => $builder->where('organization_id', $this->organization_id));
+    }
 
     public function getActivitylogOptions(): LogOptions
     {

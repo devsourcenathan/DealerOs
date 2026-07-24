@@ -21,6 +21,9 @@ use App\Http\Controllers\Api\Organization\PriceHistoryController;
 use App\Http\Controllers\Api\Organization\DuplicateController;
 use App\Http\Controllers\Api\Organization\AIContentController;
 use App\Http\Controllers\Api\Organization\DashboardController;
+use App\Http\Controllers\Api\Organization\ApiKeyController;
+use App\Http\Controllers\Api\Public\PublicProductController;
+use App\Http\Controllers\Api\Organization\SocialPublishController;
 
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/user', function (Request $request) {
@@ -69,6 +72,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::apiResource('products', ProductController::class);
         Route::get('products/{product}/price-history', [PriceHistoryController::class, 'product']);
         Route::post('products/{product}/ai-suggestions', [AIContentController::class, 'generate']);
+        Route::post('products/{product}/publish/{channel}', [SocialPublishController::class, 'publish']);
 
         Route::apiResource('suppliers', SupplierController::class);
         Route::post('suppliers/{supplier}/contacts', [SupplierContactController::class, 'store']);
@@ -83,10 +87,21 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         Route::get('activity-logs', [ActivityLogController::class, 'index']);
         Route::get('dashboard', [DashboardController::class, 'index']);
+
+        Route::get('api-keys', [ApiKeyController::class, 'index']);
+        Route::post('api-keys', [ApiKeyController::class, 'store']);
+        Route::delete('api-keys/{apiKey}', [ApiKeyController::class, 'destroy']);
     });
 
     // Global Admin Routes
     Route::prefix('admin')->group(function () {
         Route::apiResource('storage-providers', \App\Http\Controllers\Api\Admin\StorageProviderController::class)->except(['show']);
     });
+});
+
+// Public read-only API — authenticated via X-Api-Key header (App\Models\ApiKey), not
+// Sanctum sessions. Rate-limited to protect against abuse from third-party consumers.
+Route::prefix('public/v1/{organization:slug}')->middleware(['public.api.key', 'throttle:60,1'])->group(function () {
+    Route::get('products', [PublicProductController::class, 'index']);
+    Route::get('products/{product:slug}', [PublicProductController::class, 'show']);
 });

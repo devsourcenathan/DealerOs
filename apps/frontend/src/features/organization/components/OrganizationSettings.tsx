@@ -33,6 +33,7 @@ interface Tax {
 interface Organization {
   id: number;
   name: string;
+  slug: string | null;
   currency_id: number | null;
   currency: Currency | null;
   taxes: Tax[];
@@ -118,17 +119,31 @@ export function OrganizationSettings() {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader>
-          <CardTitle>{t('organization.settings.profile_title', "Profil de l'entreprise")}</CardTitle>
-          <CardDescription>
-            {t('organization.settings.profile_description', "Les informations de base de votre entreprise.")}
-          </CardDescription>
+        <CardHeader className="flex flex-row items-start justify-between space-y-0">
+          <div>
+            <CardTitle>{t('organization.settings.profile_title', "Profil de l'entreprise")}</CardTitle>
+            <CardDescription>
+              {t('organization.settings.profile_description', "Les informations de base de votre entreprise.")}
+            </CardDescription>
+          </div>
+          {organization?.slug && (
+            <Button variant="outline" size="sm" asChild>
+              <a href={`${api.defaults.baseURL}/shop/${organization.slug}`} target="_blank" rel="noopener noreferrer">
+                {t('organization.settings.view_shop_button', 'Voir ma boutique')}
+              </a>
+            </Button>
+          )}
         </CardHeader>
         <CardContent>
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div className="space-y-2">
               <Label htmlFor="orgName">{t('organization.settings.name_label', "Nom de l'entreprise")}</Label>
               <Input id="orgName" value={name} onChange={(e) => setName(e.target.value)} />
+              {organization?.slug && (
+                <p className="text-xs text-muted-foreground">
+                  {t('organization.settings.shop_url_label', 'URL de la boutique')}: {api.defaults.baseURL}/shop/{organization.slug}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="orgLogo">{t('organization.settings.logo_label', 'Logo')}</Label>
@@ -174,7 +189,135 @@ export function OrganizationSettings() {
       </Card>
 
       <TaxesCard />
+
+      <ApiKeysCard />
     </div>
+  );
+}
+
+interface ApiKey {
+  id: number;
+  name: string | null;
+  key_prefix: string;
+  last_used_at: string | null;
+  created_at: string;
+}
+
+function ApiKeysCard() {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const { data: apiKeys, isLoading } = useQuery({
+    queryKey: ['organization', 'api-keys'],
+    queryFn: async () => {
+      const res = await api.get<ApiKey[]>('/api/organization/api-keys');
+      return res.data;
+    },
+  });
+
+  const [name, setName] = useState('');
+  const [justCreatedKey, setJustCreatedKey] = useState<string | null>(null);
+
+  const createMutation = useMutation({
+    mutationFn: async () => {
+      const res = await api.post<{ key: string }>('/api/organization/api-keys', { name: name || undefined });
+      return res.data;
+    },
+    onSuccess: (data) => {
+      setJustCreatedKey(data.key);
+      setName('');
+      queryClient.invalidateQueries({ queryKey: ['organization', 'api-keys'] });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || t('common.error', 'Erreur'));
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await api.delete(`/api/organization/api-keys/${id}`);
+    },
+    onSuccess: () => {
+      toast.success(t('organization.settings.api_key_delete_success', 'Clé révoquée'));
+      queryClient.invalidateQueries({ queryKey: ['organization', 'api-keys'] });
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || t('common.error', 'Erreur'));
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    createMutation.mutate();
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('organization.settings.api_keys_title', 'API publique')}</CardTitle>
+        <CardDescription>
+          {t(
+            'organization.settings.api_keys_description',
+            'Générez une clé pour permettre à une application externe de lire votre catalogue en lecture seule.',
+          )}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {justCreatedKey && (
+          <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm">
+            <p className="font-medium text-amber-800">
+              {t('organization.settings.api_key_reveal_warning', 'Copiez cette clé maintenant — elle ne sera plus jamais affichée.')}
+            </p>
+            <code className="mt-1 block break-all rounded bg-white p-2 text-xs">{justCreatedKey}</code>
+            <Button type="button" variant="ghost" size="sm" className="mt-1" onClick={() => setJustCreatedKey(null)}>
+              {t('common.close', 'Fermer')}
+            </Button>
+          </div>
+        )}
+
+        {isLoading ? (
+          <div>{t('common.loading', 'Chargement...')}</div>
+        ) : (
+          <div className="space-y-2">
+            {apiKeys?.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                {t('organization.settings.no_api_keys', 'Aucune clé API générée.')}
+              </p>
+            )}
+            {apiKeys?.map((key) => (
+              <div key={key.id} className="flex items-center justify-between rounded-md border border-input px-3 py-2">
+                <span className="text-sm">
+                  <span className="font-medium">{key.name || t('organization.settings.api_key_unnamed', 'Sans nom')}</span>{' '}
+                  <span className="font-mono text-muted-foreground">{key.key_prefix}…</span>
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-destructive"
+                  onClick={() => deleteMutation.mutate(key.id)}
+                >
+                  {t('organization.settings.api_key_revoke_button', 'Révoquer')}
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <form className="flex flex-wrap items-end gap-3 pt-2 border-t" onSubmit={handleSubmit}>
+          <div className="space-y-2">
+            <Label htmlFor="apiKeyName">{t('organization.settings.api_key_name_label', 'Nom (optionnel)')}</Label>
+            <Input
+              id="apiKeyName"
+              placeholder="ex: Zapier, site vitrine..."
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+          <Button type="submit" disabled={createMutation.isPending}>
+            {t('organization.settings.api_key_generate_button', 'Générer une clé')}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
   );
 }
 

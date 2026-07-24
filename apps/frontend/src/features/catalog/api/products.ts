@@ -31,6 +31,7 @@ export interface Product {
   description: string | null;
   brand: string | null;
   sku: string;
+  slug: string | null;
   status: ProductStatus;
   purchase_price_minor: number;
   recommended_price_minor: number | null;

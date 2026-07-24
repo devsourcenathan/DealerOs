@@ -42,14 +42,17 @@ import { ProductSupplierPricesCard } from '@/features/catalog/components/Product
 import { PriceHistoryTimeline } from '@/features/catalog/components/PriceHistoryTimeline';
 import { useProductPriceHistory } from '@/features/catalog/api/priceHistory';
 import { AIContentGenerator } from '@/features/catalog/components/AIContentGenerator';
+import { SocialPublishButtons } from '@/features/catalog/components/SocialPublishButtons';
 import { formatMoney, toMajorUnits, toMinorUnits } from '@/lib/money';
-import { useOrganizationCurrency } from '@/hooks/useOrganizationCurrency';
+import { useOrganizationCurrency, useOrganizationSlug } from '@/hooks/useOrganizationCurrency';
+import api from '@/lib/api';
 
 function ProductEditSheet({ productId, open, onOpenChange }: { productId: number; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation();
   const { data: product } = useProduct(productId);
   const { data: categories } = useCategories();
   const currency = useOrganizationCurrency();
+  const organizationSlug = useOrganizationSlug();
   const updateMutation = useUpdateProduct();
   const { data: priceHistory, isLoading: isPriceHistoryLoading } = useProductPriceHistory(productId);
 
@@ -211,11 +214,37 @@ function ProductEditSheet({ productId, open, onOpenChange }: { productId: number
 
         <ProductPhotoUploader product={product} />
 
+        {organizationSlug && product.slug && product.status === 'active' && (
+          <div className="space-y-2">
+            <Label className="text-sm font-semibold">{t('catalog.products.public_page_label', 'Boutique publique')}</Label>
+            <div className="flex gap-4 text-sm">
+              <a
+                className="text-primary hover:underline"
+                href={`${api.defaults.baseURL}/shop/${organizationSlug}/p/${product.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('catalog.products.view_public_page', 'Voir la fiche publique')}
+              </a>
+              <a
+                className="text-primary hover:underline"
+                href={`${api.defaults.baseURL}/shop/${organizationSlug}/p/${product.slug}/qr`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('catalog.products.view_qr_code', 'Voir le QR code')}
+              </a>
+            </div>
+          </div>
+        )}
+
         <AIContentGenerator
           productId={product.id}
           onApplyTitle={(title) => setForm({ ...form, name: title })}
           onApplyDescription={(description) => setForm({ ...form, description })}
         />
+
+        <SocialPublishButtons productId={product.id} />
 
         <ProductSupplierPricesCard productId={product.id} />
       </div>
